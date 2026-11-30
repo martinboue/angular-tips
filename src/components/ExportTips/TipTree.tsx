@@ -69,7 +69,7 @@ export default function TipTree({
   const toggleOpen = (key: string) => setOverrides((current) => new Map(current).set(key, !isOpen(key)));
 
   const renderTip = (tip: Tip, depth: number) => (
-    <li key={tip.id} className={styles.tip} style={{paddingLeft: `${depth * 1.25 + 1.75}rem`}}>
+    <li key={tip.id} className={styles.tip} style={{paddingLeft: `${depth * 1.25 + 3.25}rem`}}>
       <label className={styles.tipLabel}>
         <input
           type="checkbox"
