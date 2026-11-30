@@ -165,11 +165,11 @@ const config: Config = {
             },
             {
               label: 'General',
-              to: '/general',
+              to: '/category/general',
             },
             {
               label: 'Component',
-              to: '/component',
+              to: '/category/component',
             },
           ],
         },
