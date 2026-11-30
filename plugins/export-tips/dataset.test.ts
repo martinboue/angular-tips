@@ -61,18 +61,4 @@ describe.each(versions)('real docs of version $versionName', (version) => {
       .join('\n');
     expect(markdown).not.toMatch(/\]\((\.|[a-z-]+\.mdx?)/);
   });
-
-  it('shows an export button on every page not excluded in its front matter, even without tips', async () => {
-    const {docs, buttonDocs} = await buildDataset(version, options);
-    const buttonIds = buttonDocs.map((doc) => doc.docId);
-    expect(docs.every((doc) => buttonIds.includes(doc.docId))).toBe(true);
-    expect(buttonIds).not.toContain('contributing');
-    expect(buttonIds).not.toContain('getting-started/index');
-  });
-});
-
-it('shows an export button on the category index pages, which have no tips', async () => {
-  const {docs, buttonDocs} = await buildDataset(versions[0], {siteDir, siteUrl: 'https://ngtips.com'});
-  expect(buttonDocs.map((doc) => doc.docId)).toContain('general/index');
-  expect(docs.map((doc) => doc.docId)).not.toContain('general/index');
 });

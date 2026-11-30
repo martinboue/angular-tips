@@ -1,9 +1,8 @@
-import React, {useCallback, useEffect, useMemo, useState, type DragEvent} from 'react';
+import React, {useCallback, useMemo, useState, type DragEvent} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
-import {useLocation} from '@docusaurus/router';
 import {diffManifest, ImportError, readManifests, type DiffResult} from '@site/src/export-tips/import';
 import {
   buildSkillFiles,
@@ -94,39 +93,16 @@ function matchingTipIds(docs: DocTips[], query: string): Set<string> {
 
 export default function ExportPage({dataset}: {dataset: TipsDataset}): React.ReactNode {
   const {version, docs} = dataset;
-  const location = useLocation();
   const allIds = useMemo(() => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.map((t) => t.id))), [docs]);
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set(allIds));
   const [options, setOptions] = useState(DEFAULT_EXPORT_OPTIONS);
   const [query, setQuery] = useState('');
   const [skillOverrides, setSkillOverrides] = useState<{name?: string; description?: string}>({});
-  const [revealIds, setRevealIds] = useState<ReadonlySet<string>>(new Set());
   const [imported, setImported] = useState<ImportedState | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const tip = params.get('tip');
-    if (tip && allIds.includes(tip)) {
-      setSelected(new Set([tip]));
-      setRevealIds(new Set([tip]));
-    } else {
-      const pages = params.getAll('page');
-      const category = params.get('category');
-      const matching = docs.filter((doc) => pages.includes(doc.docId) || (category && doc.category === category));
-      if (matching.length > 0) {
-        const ids = matching.flatMap((doc) => doc.sections.flatMap((s) => s.tips.map((t) => t.id)));
-        setSelected(new Set(ids));
-        // Expands the pages, unless there are too many of them
-        setRevealIds(new Set(pages.length > 0 ? ids : []));
-      }
-    }
-    // Only when the page is opened.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const matchingIds = useMemo(() => matchingTipIds(docs, query), [docs, query]);
   const isVisible = useCallback((tip: Tip) => matchingIds.has(tip.id), [matchingIds]);
@@ -188,7 +164,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
       const diff = diffManifest(manifest, docs);
       setSelected(new Set(diff.unchanged.map((tip) => tip.id)));
       setOptions({...DEFAULT_EXPORT_OPTIONS, ...manifest.options});
-      setRevealIds(new Set());
       setImported({manifest, diff, fileNames: files.map((file) => file.name)});
       setImportError(null);
       setQuery('');
@@ -266,7 +241,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
               onChange={setSelected}
               isVisible={isVisible}
               expandAll={query.trim().length > 0}
-              revealIds={revealIds}
             />
             {visibleIds.length === 0 && <p className={styles.muted}>No tip matches.</p>}
           </section>

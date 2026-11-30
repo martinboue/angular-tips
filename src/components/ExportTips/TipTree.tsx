@@ -44,12 +44,8 @@ export interface TipTreeProps {
   onChange: (selected: Set<string>) => void;
   /** Tips that are not visible are neither displayed nor affected by checkboxes. */
   isVisible?: (tip: Tip) => boolean;
-  /** `page` displays the sections of a single page, without category and page nodes. */
-  scope?: 'all' | 'page';
   /** Expands every node. */
   expandAll?: boolean;
-  /** Nodes containing these tips are expanded. */
-  revealIds?: ReadonlySet<string>;
 }
 
 export default function TipTree({
@@ -57,9 +53,7 @@ export default function TipTree({
   selected,
   onChange,
   isVisible = () => true,
-  scope = 'all',
   expandAll = false,
-  revealIds,
 }: TipTreeProps) {
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(new Map());
 
@@ -70,11 +64,9 @@ export default function TipTree({
     onChange(next);
   };
 
-  const isOpen = (key: string, tips: Tip[]) =>
-    overrides.get(key) ?? (expandAll || !!revealIds?.size && tips.some((tip) => revealIds.has(tip.id)));
+  const isOpen = (key: string) => overrides.get(key) ?? expandAll;
 
-  const toggleOpen = (key: string, tips: Tip[]) =>
-    setOverrides((current) => new Map(current).set(key, !isOpen(key, tips)));
+  const toggleOpen = (key: string) => setOverrides((current) => new Map(current).set(key, !isOpen(key)));
 
   const renderTip = (tip: Tip, depth: number) => (
     <li key={tip.id} className={styles.tip} style={{paddingLeft: `${depth * 1.25 + 1.75}rem`}}>
@@ -94,7 +86,7 @@ export default function TipTree({
   );
 
   const renderNode = (key: string, name: string, tips: Tip[], children: ReactNode, depth: number) => {
-    const open = isOpen(key, tips);
+    const open = isOpen(key);
     const state = checkState(tips, selected);
     const selectedCount = tips.filter((tip) => selected.has(tip.id)).length;
     return (
@@ -105,11 +97,11 @@ export default function TipTree({
             className={styles.expander}
             aria-expanded={open}
             aria-label={`${open ? 'Collapse' : 'Expand'} ${name}`}
-            onClick={() => toggleOpen(key, tips)}>
+            onClick={() => toggleOpen(key)}>
             <span className={clsx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
           </button>
           <Checkbox state={state} label={`Select ${name}`} onChange={() => toggleTips(tips)} />
-          <button type="button" className={styles.nodeTitle} onClick={() => toggleOpen(key, tips)}>
+          <button type="button" className={styles.nodeTitle} onClick={() => toggleOpen(key)}>
             {name}
           </button>
           <span className={styles.count}>
@@ -139,10 +131,6 @@ export default function TipTree({
     });
     return [...groups.entries()];
   }, [docs]);
-
-  if (scope === 'page') {
-    return <ul className={styles.list}>{docs.flatMap((doc) => renderSections(doc, 0))}</ul>;
-  }
 
   const visibleTips = (doc: DocTips) => doc.sections.flatMap((section) => section.tips.filter(isVisible));
 

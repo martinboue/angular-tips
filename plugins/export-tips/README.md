@@ -13,10 +13,10 @@ There is **no server**: the site is static. Everything that needs the `.mdx` sou
 │ tips dataset of each version ─────────────────┼───────▶│   builds the files (serialize.ts)      │
 │   │                                           │        │   downloads / copies them              │
 │   ├─▶ routes /ai-export, /21/ai-export, …     │        │   reads the manifest to update a skill │
-│   ├─▶ global data (exportable pages)          │        │                                        │
-│   ├─▶ tip IDs shown on hover in the docs      │        │ Page buttons, hover IDs, navbar item   │
-│   └─▶ llms.txt, llms-full.txt (postBuild)     │        └────────────────────────────────────────┘
-└───────────────────────────────────────────────┘
+│   ├─▶ global data (export routes)             │        │   reads the manifest to update a skill │
+│   └─▶ llms.txt, llms-full.txt (postBuild)     │        │                                        │
+└───────────────────────────────────────────────┘        │ Navbar item                            │
+                                                         └────────────────────────────────────────┘
 ```
 
 Files are never uploaded anywhere: importing a previous export, building a zip or copying Markdown all happen in the user's browser.
@@ -25,13 +25,12 @@ Files are never uploaded anywhere: importing a previous export, building a zip o
 
 | Folder | Runs | Role |
 | --- | --- | --- |
-| [`plugins/export-tips/`](.) | Build time (Node.js) | Docusaurus plugin and remark plugin. Reads the `.mdx` files. |
+| [`plugins/export-tips/`](.) | Build time (Node.js) | Docusaurus plugin. Reads the `.mdx` files. |
 | [`src/export-tips/`](../../src/export-tips) | Both | Pure TypeScript with no Docusaurus dependency: tip model, serializers, import diff. |
-| [`src/components/ExportTips/`](../../src/components/ExportTips) | Browser | React components of the export page and buttons. |
-| [`src/components/TipId/`](../../src/components/TipId) | Browser | Tip ID revealed on hover in the docs. |
-| [`src/theme/`](../../src/theme) | Browser | Swizzled Docusaurus components that add the buttons. |
+| [`src/components/ExportTips/`](../../src/components/ExportTips) | Browser | React components of the export page. |
+| [`src/theme/`](../../src/theme) | Browser | Swizzled Docusaurus navbar items. |
 
-`src/export-tips/` is shared on purpose: the build uses it to write `llms-full.txt`, and the browser uses the same code to build the downloads. Tip IDs shown in the docs and tip IDs in exports therefore always come from the same function.
+`src/export-tips/` is shared on purpose: the build uses it to write `llms-full.txt`, and the browser uses the same code to build the downloads.
 
 ## Build time (server side)
 
@@ -48,21 +47,17 @@ A tip is a paragraph starting with **Do**, **Consider** or **Avoid** (`**Do** �
 
 Pages are parsed with `unified` + `remark-parse` + `remark-mdx` (+ directive, frontmatter and gfm), like Docusaurus does ([`parse.ts`](parse.ts)).
 
-A page is left out of the export data (tree, skill, `llms.txt`) if its front matter contains `exclude_from_export: true`.
+A page is left out of the export data (tree, skill, `llms.txt`) if it has no tip, or if its front matter contains `exclude_from_export: true`.
 
 ### 2. The Docusaurus plugin
 
 [`index.ts`](index.ts) is registered in `docusaurus.config.ts` (`plugins: [exportTips]`). Once the docs plugin has loaded all versions (`allContentLoaded`), it builds a **dataset** per version ([`dataset.ts`](dataset.ts)): exportable pages in sidebar order, with their category, sections and tips. Then it:
 
 - stores each dataset as a JSON file (`createData`) and adds one **route** per version: `/ai-export` for the current version, `/21/ai-export`, `/20/ai-export`, … Each route loads only its own version.
-- publishes **global data** (`setGlobalData`): for each version, its export route, the pages having an export button (all the pages not excluded in their front matter), the categories having tips, and the pages that are the index of a category. The page buttons use it to know whether to show up, and where to link.
+- publishes **global data** (`setGlobalData`): for each version, its export route. The navbar item and the version dropdown use it to link to the export page of a version.
 - on `postBuild`, writes `llms.txt` (index) and `llms-full.txt` (all tips) for each version in the output folder, e.g. `build/llms.txt` and `build/21/llms.txt`.
 
 These files only exist after `npm run build`, not with `npm start`. They are added to the sitemap with the `createSitemapItems` option of the sitemap plugin in `docusaurus.config.ts`.
-
-### 3. Tip IDs in the docs
-
-[`remark-tip-ids.ts`](remark-tip-ids.ts) is a remark plugin registered in `docs.beforeDefaultRemarkPlugins`, so it applies to `docs/` and `versioned_docs/`. It appends a `<TipId id="…" />` element at the end of each tip paragraph, using the same `collectTips()` as the dataset. `TipId` is exposed to MDX by `src/theme/MDXComponents`.
 
 ## Browser (front side)
 
@@ -70,15 +65,12 @@ These files only exist after `npm run build`, not with `npm start`. They are add
 
 - **Navbar button** (`ExportNavbarItem`): links to the export page of the version being browsed. On narrow screens it is a regular link of the mobile menu.
 - **Version dropdown** (`src/theme/NavbarItem/DocsVersionDropdownNavbarItem.tsx`): on an export page, switching version stays on the export page.
-- **Page button** (`PageExport`, added by wrapping `DocItem/Content`): links to `/ai-export?page=<page>`. On the index page of a category such as HTTP, it links to `?category=<category>`.
-- **Category page button** (`CategoryExport`, added by wrapping `DocCategoryGeneratedIndexPage`): links to `?category=<category>`.
-- **Tip ID** (`TipId`): on hover, shows the ID, with a copy button and a link to `/ai-export?tip=<id>`.
 
 ### The export page
 
 [`ExportPage.tsx`](../../src/components/ExportTips/ExportPage.tsx) receives the dataset of the version as a route module. The version always comes from the route, there is no version picker.
 
-- The URL parameters `tip`, `page` and `category` define the initial selection. Without parameter, everything is selected.
+- Everything is selected at first.
 - [`TipTree.tsx`](../../src/components/ExportTips/TipTree.tsx) is the tri-state tree (category → page → section → tip). Search matches tips, sections, pages and categories.
 - The Do / Consider / Avoid checkboxes select or unselect all the tips of a level. Options: "Why?" explanations, code examples, skill name and description.
 - Files are built **in the browser** with the pure functions of [`serialize.ts`](../../src/export-tips/serialize.ts), then downloaded through a `Blob` (zip created with `fflate`), or copied to the clipboard ([`browser.ts`](../../src/components/ExportTips/browser.ts)).
@@ -112,4 +104,4 @@ npm run test
 ```
 
 - `src/export-tips/*.test.ts`: tip parsing, IDs and hashes, serializers, import and diff.
-- `plugins/export-tips/*.test.ts`: link rewriting, tip IDs shown in the docs match exported IDs, and a check on the real docs of every version (every `**Do|Consider|Avoid**` paragraph is found, IDs are unique, links are absolute).
+- `plugins/export-tips/*.test.ts`: link rewriting, and a check on the real docs of every version (every `**Do|Consider|Avoid**` paragraph is found, IDs are unique, links are absolute).

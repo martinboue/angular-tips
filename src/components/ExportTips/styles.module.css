@@ -254,18 +254,3 @@
   overflow: auto;
   font-size: 0.75rem;
 }
-
-/* Page export */
-
-/* .pageExport {
-  position: absolute;
-  top: 0;
-  right: 0;
-} */
-
-@media (max-width: 996px) {
-  .pageExport {
-    position: static;
-    margin-bottom: 1rem;
-  }
-}

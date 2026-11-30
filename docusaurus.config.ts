@@ -4,7 +4,6 @@ import type * as Preset from '@docusaurus/preset-classic';
 import {homepage, name as projectName, description, author} from './package.json';
 import versions from './versions.json';
 import exportTips from './plugins/export-tips';
-import remarkTipIds from './plugins/export-tips/remark-tip-ids';
 
 const appName = 'Angular Tips';
 const organizationName = 'martinboue';
@@ -61,7 +60,6 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           editUrl: `${repository}/edit/main`,
           showLastUpdateTime: true,
-          beforeDefaultRemarkPlugins: [[remarkTipIds, {siteDir: __dirname}]],
           routeBasePath: '/',
           lastVersion: 'current',
           versions: {
@@ -167,11 +165,11 @@ const config: Config = {
             },
             {
               label: 'General',
-              to: '/category/general',
+              to: '/general',
             },
             {
               label: 'Component',
-              to: '/category/component',
+              to: '/component',
             },
           ],
         },

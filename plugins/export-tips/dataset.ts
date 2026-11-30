@@ -28,17 +28,6 @@ export interface DatasetOptions {
   siteUrl: string;
 }
 
-/** A page which can be exported, i.e. not excluded in its front matter, even if it has no tip. */
-export interface ButtonDoc {
-  docId: string;
-  category: string | null;
-}
-
-export interface BuiltDataset extends TipsDataset {
-  /** Pages showing an export button. Only the pages having tips are in `docs`. */
-  buttonDocs: ButtonDoc[];
-}
-
 /** Docs in sidebar order, with the label of their top level category. */
 function sidebarOrder(version: VersionLike): Array<{id: string; category: string | null}> {
   const ordered: Array<{id: string; category: string | null}> = [];
@@ -62,11 +51,10 @@ function sidebarOrder(version: VersionLike): Array<{id: string; category: string
   return ordered;
 }
 
-export async function buildDataset(version: VersionLike, options: DatasetOptions): Promise<BuiltDataset> {
+export async function buildDataset(version: VersionLike, options: DatasetOptions): Promise<TipsDataset> {
   const permalinkBySource = new Map(version.docs.map((doc) => [doc.source.replace(/^@site\//, ''), doc.permalink]));
   const docsById = new Map(version.docs.map((doc) => [doc.id, doc]));
   const docs: DocTips[] = [];
-  const buttonDocs: ButtonDoc[] = [];
 
   for (const {id, category} of sidebarOrder(version)) {
     const doc = docsById.get(id);
@@ -86,7 +74,6 @@ export async function buildDataset(version: VersionLike, options: DatasetOptions
     if (isExcludedFromExport(tree)) {
       continue;
     }
-    buttonDocs.push({docId: parsed.docId, category});
     const collected = collectTips(tree, {docId: parsed.docId, source, rewriteUrl});
     if (collected.sections.length === 0) {
       continue;
@@ -109,6 +96,5 @@ export async function buildDataset(version: VersionLike, options: DatasetOptions
     },
     siteUrl: options.siteUrl.replace(/\/$/, ''),
     docs,
-    buttonDocs,
   };
 }
