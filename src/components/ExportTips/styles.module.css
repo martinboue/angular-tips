@@ -257,11 +257,11 @@
 
 /* Page export */
 
-.pageExport {
+/* .pageExport {
   position: absolute;
   top: 0;
   right: 0;
-}
+} */
 
 @media (max-width: 996px) {
   .pageExport {

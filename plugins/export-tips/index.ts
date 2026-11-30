@@ -35,14 +35,16 @@ export default function exportTipsPlugin(context: LoadContext): Plugin {
       const docsContent = allContent[DOCS_PLUGIN]?.default as {loadedVersions: VersionLike[]} | undefined;
       const versions = docsContent?.loadedVersions ?? [];
 
-      datasets = await Promise.all(
+      const built = await Promise.all(
         versions.map((version) =>
           buildDataset(version, {siteDir: context.siteDir, siteUrl: context.siteConfig.url}),
         ),
       );
+      datasets = built.map(({buttonDocs, ...dataset}) => dataset);
 
       const globalData: ExportTipsGlobalData = {versions: {}};
-      for (const dataset of datasets) {
+      for (const [index, dataset] of datasets.entries()) {
+        const {buttonDocs} = built[index];
         const {version} = dataset;
         const exportPath = `${version.path}/ai-export`;
 
@@ -54,12 +56,15 @@ export default function exportTipsPlugin(context: LoadContext): Plugin {
           exact: true,
         });
 
+        const categories = [...new Set(dataset.docs.flatMap((doc) => (doc.category ? [doc.category] : [])))];
         globalData.versions[version.name] = {
           exportPath,
-          docs: dataset.docs.map((doc) => doc.docId),
-          categories: [...new Set(dataset.docs.flatMap((doc) => (doc.category ? [doc.category] : [])))],
+          docs: buttonDocs.map((doc) => doc.docId),
+          categories,
           categoryByIndexDoc: Object.fromEntries(
-            dataset.docs.filter((doc) => doc.category && doc.docId.endsWith('/index')).map((doc) => [doc.docId, doc.category!]),
+            buttonDocs
+              .filter(({docId, category}) => category && categories.includes(category) && /(^|\/)index$/.test(docId))
+              .map(({docId, category}) => [docId, category!]),
           ),
         };
       }

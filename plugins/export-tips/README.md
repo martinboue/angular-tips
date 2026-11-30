@@ -48,14 +48,14 @@ A tip is a paragraph starting with **Do**, **Consider** or **Avoid** (`**Do** â€
 
 Pages are parsed with `unified` + `remark-parse` + `remark-mdx` (+ directive, frontmatter and gfm), like Docusaurus does ([`parse.ts`](parse.ts)).
 
-A page is skipped if it has no tip, or if its front matter contains `exclude_from_export: true`.
+A page is left out of the export data (tree, skill, `llms.txt`) if its front matter contains `exclude_from_export: true`.
 
 ### 2. The Docusaurus plugin
 
 [`index.ts`](index.ts) is registered in `docusaurus.config.ts` (`plugins: [exportTips]`). Once the docs plugin has loaded all versions (`allContentLoaded`), it builds a **dataset** per version ([`dataset.ts`](dataset.ts)): exportable pages in sidebar order, with their category, sections and tips. Then it:
 
 - stores each dataset as a JSON file (`createData`) and adds one **route** per version: `/ai-export` for the current version, `/21/ai-export`, `/20/ai-export`, â€¦ Each route loads only its own version.
-- publishes **global data** (`setGlobalData`): for each version, its export route, the exportable pages, the categories, and the pages that are the index of a category. The page buttons use it to know whether to show up, and where to link.
+- publishes **global data** (`setGlobalData`): for each version, its export route, the pages having an export button (all the pages not excluded in their front matter), the categories having tips, and the pages that are the index of a category. The page buttons use it to know whether to show up, and where to link.
 - on `postBuild`, writes `llms.txt` (index) and `llms-full.txt` (all tips) for each version in the output folder, e.g. `build/llms.txt` and `build/21/llms.txt`.
 
 These files only exist after `npm run build`, not with `npm start`. They are added to the sitemap with the `createSitemapItems` option of the sitemap plugin in `docusaurus.config.ts`.
