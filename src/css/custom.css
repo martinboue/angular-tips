@@ -21,6 +21,14 @@
   --ngtips-tag-new-color: #005ae2;
   --ngtips-tag-updated-background: #d6fff7;
   --ngtips-tag-updated-color: #007761;
+
+  /* Tip levels */
+  --ngtips-level-do-background: #d6fff7;
+  --ngtips-level-do-color: #007761;
+  --ngtips-level-consider-background: #d4e4ff;
+  --ngtips-level-consider-color: #005ae2;
+  --ngtips-level-avoid-background: #ffe0e0;
+  --ngtips-level-avoid-color: #b00020;
 }
 
 [data-theme='dark'] {
@@ -39,6 +47,14 @@
   --ngtips-tag-new-color: #b5d2ff;
   --ngtips-tag-updated-background: #01493b;
   --ngtips-tag-updated-color: #81ffe8;
+
+  /* Tip levels */
+  --ngtips-level-do-background: #01493b;
+  --ngtips-level-do-color: #81ffe8;
+  --ngtips-level-consider-background: #002c6e;
+  --ngtips-level-consider-color: #b5d2ff;
+  --ngtips-level-avoid-background: #5c0d1a;
+  --ngtips-level-avoid-color: #ffb3bd;
 }
 
 /* GitHub icon in navbar */
@@ -91,4 +107,54 @@
 .theme-doc-sidebar-item-category > .menu__list-item-collapsible > a > span {
   /* Prevent label in category to expand in width, so that the tag is closer to the label. */
   flex: 0 1 auto;
+}
+
+/* "Export for AI" link in navbar, displayed as a button (not in the mobile menu) */
+.navbar__link.navbar-export-button {
+  margin-right: 1rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-global-radius);
+  background-color: var(--ifm-color-primary);
+  color: var(--ifm-color-white);
+  font-size: 0.875rem;
+  font-weight: var(--ifm-font-weight-bold);
+  transition: background-color var(--ifm-transition-fast) var(--ifm-transition-timing-default);
+}
+
+.navbar__link.navbar-export-button:hover,
+.navbar__link.navbar-export-button.navbar__link--active {
+  border-color: var(--ifm-color-primary-dark);
+  background-color: var(--ifm-color-primary-dark);
+  color: var(--ifm-color-white);
+}
+
+/* Export icon */
+.navbar__link.navbar-export-button {
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Below this width, navbar items are moved in the mobile menu (display: none is set by the theme) */
+@media (min-width: 997px) {
+  .navbar__link.navbar-export-button {
+    display: inline-flex;
+  }
+}
+
+.navbar__link.navbar-export-button::before {
+  content: '';
+  width: 1.1em;
+  height: 1.1em;
+  background-color: currentColor;
+  mask: url('../components/ExportTips/icons/export.svg') center / contain no-repeat;
+}
+
+[data-theme='dark'] .navbar__link.navbar-export-button {
+  color: var(--ifm-color-black);
+}
+
+[data-theme='dark'] .navbar__link.navbar-export-button:hover,
+[data-theme='dark'] .navbar__link.navbar-export-button.navbar__link--active {
+  color: var(--ifm-color-black);
 }

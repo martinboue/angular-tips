@@ -17,7 +17,7 @@ To create a new version of Angular Tips:
 2. Replace occurences of previous version with the new version number in `docs` folder, especially:
     - Links to Angular doc: `https://vX.angular.dev`
     - Links to Angular Material doc: `https://vX.material.angular.dev`
-    - [Getting started > Angular Version](./docs/getting-started.mdx#angular-version)
+    - [Getting started > Angular Version](./docs/getting-started/index.mdx#angular-version)
     - Other occurences of `<previous_version_number>`.
 3. Update [docusaurus.config.ts](./docusaurus.config.ts):
     - Set `presets > docs > versions > current > label` to the new version number.

@@ -15,6 +15,10 @@
 | [v20](https://ngtips.com/20)|
 | [v19](https://ngtips.com/19)|
 
+## Use with AI agents
+
+Tips can be exported for AI agents (as an agent skill, single Markdown file, `llms.txt` or `llms-full.txt`). You can select only those that meet the needs of your project, see [Use tips with AI agents](https://ngtips.com/getting-started/use-with-ai).
+
 ## Contributing
 
 See [contributing guidelines](docs/contributing.md).

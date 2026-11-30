@@ -1,0 +1,271 @@
+.checkbox {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--ifm-color-primary);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nodeHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.2rem;
+}
+
+.expander {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  border-radius: var(--ifm-global-radius);
+}
+
+.expander:hover {
+  background: var(--ifm-hover-overlay);
+}
+
+.chevron {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--ifm-transition-fast);
+}
+
+.chevronOpen {
+  transform: rotate(45deg);
+}
+
+.nodeTitle {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.count {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tip {
+  padding-block: 0.15rem;
+}
+
+.tipLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+.tipLabel .checkbox {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+}
+
+.tipTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.level {
+  flex-shrink: 0;
+  min-width: 4.6rem;
+  padding: 0 0.4rem;
+  border-radius: 1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.level-do {
+  background: var(--ngtips-level-do-background);
+  color: var(--ngtips-level-do-color);
+}
+
+.level-consider {
+  background: var(--ngtips-level-consider-background);
+  color: var(--ngtips-level-consider-color);
+}
+
+.level-avoid {
+  background: var(--ngtips-level-avoid-background);
+  color: var(--ngtips-level-avoid-color);
+}
+
+/* Export page */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 996px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.aside {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 996px) {
+  .aside {
+    position: static;
+  }
+}
+
+.card {
+  padding: 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-surface-color);
+}
+
+.card h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.search {
+  flex: 1;
+  min-width: 12rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.field input,
+.field textarea {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--ifm-color-emphasis-400);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.iconButton svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+}
+
+.muted {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.85rem;
+}
+
+.dropzone {
+  padding: 1rem;
+  border: 2px dashed var(--ifm-color-emphasis-400);
+  border-radius: var(--ifm-global-radius);
+  text-align: center;
+}
+
+.dropzoneActive {
+  border-color: var(--ifm-color-primary);
+  background: var(--ifm-hover-overlay);
+}
+
+.report {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.report ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.removed {
+  max-height: 10rem;
+  overflow: auto;
+  font-size: 0.75rem;
+}
+
+/* Page export */
+
+.pageExport {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+@media (max-width: 996px) {
+  .pageExport {
+    position: static;
+    margin-bottom: 1rem;
+  }
+}

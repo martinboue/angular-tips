@@ -1,0 +1,107 @@
+---
+exclude_from_export: true
+sidebar_position: 1.5
+sidebar_label: Use with AI
+sidebar_class_name: new
+---
+# Use Angular Tips with AI
+
+Give the tips of this site to your AI agent, so that the code it writes and reviews follows them.
+
+You can export only the tips you need, and later import a previous export to see what changed and refresh it.
+
+:::info[Which Angular version?]
+Tips are exported for the version you are browsing. To export the tips of another Angular version, switch to it with the version selector in the navigation bar first. The version is written in every export.
+:::
+
+## Export tips
+
+Open **Export for AI** in the navigation bar, to start from all the tips.
+
+1. Select the tips you want: check a category, a page, a section or a single tip. You can search tips, or filter them by level (Do, Consider, Avoid).
+2. Choose the options: with or without "Why?" explanations and code examples. The size of the export is estimated, as AI agents have a limited context.
+3. Download an **agent skill** (`.zip`) or a **single Markdown file** (`.md`).
+
+### Formats
+
+#### Skill
+Agent skill is the recommended format. It follows the open [Agent Skills](https://agentskills.io) format: the agent first reads a short index (`SKILL.md`) and only opens the references it needs, so it does not load all the tips for every task.
+
+```
+angular-tips/
+├── SKILL.md                             # description, how to read the tips, index of references
+├── references/
+│   ├── component--change-detection.md   # one file per page, with the selected tips only
+│   └── http--error-handling.md      
+│   └── ...
+└── assets/angular-tips.manifest.json    # used to update this skill
+```
+
+Unzip it in the skills folder of your agent, for example:
+
+| Agent | Folder |
+| --- | --- |
+| Open standard | `.agents/skills/` |
+| GitHub Copilot | `.github/skills/` |
+| Claude Code | `.claude/skills/` |
+
+Check the documentation of your agent for the supported locations.
+
+#### Instruction
+
+Single Markdown file is useful for agents without skills support: paste it in `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` or any instruction file. It cannot be imported again to update it, use the agent skill for that.
+
+#### llmms.txt / llms-full.txt
+
+llms.txt is also available for tools that read it automatically: [`/llms.txt`](pathname:///llms.txt) is an index of the pages, and [`/llms-full.txt`](pathname:///llms-full.txt) contains all the tips.
+
+## Export a page
+
+Every page with tips has an **Export for AI** button next to its title to export the page content and its sub-pages.
+
+1. Click **Export for AI**. The [full exporter](/ai-export) opens with the tips of the page and sub-pages already selected.
+2. Uncheck the tips or sections you don't want, or add tips from other pages. Choose whether to include the "Why?" explanations and the code examples.
+3. Download the export, or copy it to paste it in your agent's instructions.
+
+## Update a previous export
+
+Tips evolve. To update an export, open **Export for AI** on the version you want and drop the `assets/angular-tips.manifest.json` file of your previous skill in the **Update a previous export** box (find it in the skills folder where you unzipped the skill). Several manifests can be imported at once.
+
+The options of your previous export are restored, and its tips are compared with the current ones:
+
+- Tips that did not change are **selected**.
+- Tips that were **deleted**, **changed**, renamed or moved to another section are listed as **not found**, and are not selected. Tips are recognized by their ID and content, so a tip whose content changed is not found. Look for it in the tips list to select its new version.
+
+Tips added since your export are not selected either, you can pick them in the tips list.
+
+Then download the export again. It replaces the previous one.
+
+You can also import an export made for another Angular version, for example to upgrade from Angular 21 to 22: browse the new version, import your export, and download it again. Tips are compared with the version you are browsing, and the new export is written for that version.
+
+## Tip IDs
+
+Each tip has an ID, which is how exports are compared. IDs are readable and built from the content:
+
+```
+component/change-detection/general-guidelines/consider-using-changedetectionstrategy-onpush-for-every
+```
+
+It is made of the page (`component/change-detection`), the section (`general-guidelines`) and the beginning of the tip.
+
+Hover a tip to reveal its ID. You can copy it, or open the exporter with only this tip selected.
+
+:::note
+When the beginning of a tip is reworded, or when the tip is moved to another section or page, its ID changes. An imported export then lists it as not found.
+:::
+
+## Pages that cannot be exported
+
+Pages without tips have no export button. A tip is a paragraph starting with **Do**, **Consider** or **Avoid**, see the [vocabulary](./index.mdx#vocabulary).
+
+To prevent a page from being exported even though it contains tips, add `exclude_from_export: true` to its front matter:
+
+```md
+---
+exclude_from_export: true
+---
+```

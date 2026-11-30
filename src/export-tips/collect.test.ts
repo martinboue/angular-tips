@@ -1,0 +1,102 @@
+import {describe, expect, it} from 'vitest';
+import {parseMdx} from '../../plugins/export-tips/parse';
+import {collectTips, isExcludedFromExport} from './collect';
+import {slugifyRule} from './text';
+
+async function collect(source: string, docId = 'page/sample', rewriteUrl?: (url: string) => string) {
+  return collectTips(await parseMdx(source), {docId, source, rewriteUrl});
+}
+
+describe('collectTips', () => {
+  it('builds readable IDs from the page, the section and the rule', async () => {
+    const {sections, title} = await collect(
+      ['# Sample', '', '## General guidelines', '', '**Do** type everything.', '', '### Null safety', '', '**Avoid** using `any`.'].join('\n'),
+    );
+    expect(title).toBe('Sample');
+    expect(sections.map((s) => s.tips.map((t) => t.id))).toEqual([
+      ['page/sample/general-guidelines/do-type-everything'],
+      ['page/sample/null-safety/avoid-using-any'],
+    ]);
+    expect(sections[1].level).toBe(3);
+  });
+
+  it('adds a suffix to duplicated IDs', async () => {
+    const {rules} = await collect('## A\n\n**Do** it.\n\n**Do** it.\n\n**Do** it.');
+    expect(rules.map((r) => r.tip.id)).toEqual(['page/sample/a/do-it', 'page/sample/a/do-it-2', 'page/sample/a/do-it-3']);
+  });
+
+  it('only detects rules written as paragraphs, not inside code or quotes', async () => {
+    const {rules} = await collect(
+      ['## A', '', '```md', '**Do** in code', '```', '', '> **Do** in a quote', '', '**Do** real one', '', 'Not **Do** at start'].join('\n'),
+    );
+    expect(rules.map((r) => r.tip.title)).toEqual(['Do real one']);
+  });
+
+  it('classifies blocks and converts admonitions to blockquotes', async () => {
+    const source = [
+      '## A',
+      '',
+      '**Consider** this.',
+      '',
+      '```ts title="✅ good"',
+      'const a = 1;',
+      '```',
+      '',
+      ':::info[Why?]',
+      'Because.',
+      ':::',
+      '',
+      ':::tip',
+      'Hint.',
+      ':::',
+      '',
+      '<Unknown />',
+    ].join('\n');
+    const {sections} = await collect(source);
+    const blocks = sections[0].tips[0].blocks;
+    expect(blocks.map((b) => b.kind)).toEqual(['rule', 'example', 'why', 'text']);
+    expect(blocks[2].markdown).toBe('> **Why?** Because.');
+    expect(blocks[3].markdown).toBe('> **Tip** Hint.');
+  });
+
+  it('keeps the text located before the first tip of a section as intro', async () => {
+    const {sections} = await collect('## A\n\nSome context.\n\n**Do** it.');
+    expect(sections[0].intro).toBe('Some context.');
+  });
+
+  it('puts tips located before any heading in an overview section and ignores sections without tip', async () => {
+    const {sections} = await collect('# T\n\n**Do** early.\n\n## Empty\n\nNothing.');
+    expect(sections.map((s) => s.slug)).toEqual(['overview']);
+  });
+
+  it('rewrites links and images without touching the rest of the markdown', async () => {
+    const {sections} = await collect('## A\n\n**Do** read [this](../x#y) and `[not](a)`.', 'page/sample', (url) => `https://site/${url}`);
+    expect(sections[0].tips[0].blocks[0].markdown).toBe('**Do** read [this](https://site/../x#y) and `[not](a)`.');
+  });
+
+  it('computes a hash which changes with the content, but not with whitespace', async () => {
+    const hash = async (source: string) => (await collect(source)).sections[0].tips[0].hash;
+    expect(await hash('## A\n\n**Do** it.\n\n```ts\nx\n```')).toBe(await hash('## A\n\n**Do**   it.\n\n\n```ts\nx\n```'));
+    expect(await hash('## A\n\n**Do** it.')).not.toBe(await hash('## A\n\n**Do** it now.'));
+  });
+});
+
+describe('isExcludedFromExport', () => {
+  it.each([
+    ['---\nexclude_from_export: true\n---\n# T', true],
+    ['---\nsidebar_position: 1\nexclude_from_export: true\n---\n# T', true],
+    ['---\nexclude_from_export: false\n---\n# T', false],
+    ['---\nsidebar_position: 1\n---\n# T', false],
+    ['# T\n\nexclude_from_export: true', false],
+  ])('%j → %s', async (source, expected) => {
+    expect(isExcludedFromExport(await parseMdx(source))).toBe(expected);
+  });
+});
+
+describe('slugifyRule', () => {
+  it('truncates at a word boundary', () => {
+    const slug = slugifyRule('Consider using ChangeDetectionStrategy.OnPush for every components.');
+    expect(slug).toBe('consider-using-changedetectionstrategy-onpush-for-every');
+    expect(slug.length).toBeLessThanOrEqual(60);
+  });
+});
