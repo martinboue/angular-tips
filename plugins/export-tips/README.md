@@ -40,7 +40,7 @@ A tip is a paragraph starting with **Do**, **Consider** or **Avoid** (`**Do** â€
 
 [`collect.ts`](../../src/export-tips/collect.ts) walks the MDX syntax tree (mdast) of a page and produces, for each tip:
 
-- an **ID**: `<page>/<section>/<start of the tip>`, e.g. `component/change-detection/zoneless/consider-using-zoneless`. It is readable and needs no change in the `.mdx` files. Section slugs match the heading anchors of Docusaurus. Duplicates get a `-2` suffix.
+- an **ID**: `<page>/<section>/<tip>`, e.g. `component/change-detection/zoneless/consider-using-zoneless`, where the last part is the whole tip text slugified. It is readable and needs no change in the `.mdx` files. Section slugs match the heading anchors of Docusaurus. Duplicates get a `-2` suffix.
 - a **hash** of the tip content (ignoring whitespace), used to detect changes between two versions.
 - **blocks** (`rule`, `why`, `example`, `text`) so that the user can leave out "Why?" or code examples.
 - a Markdown rendering where admonitions become blockquotes and relative links become absolute (`links.ts`), so the text stays usable outside the site.

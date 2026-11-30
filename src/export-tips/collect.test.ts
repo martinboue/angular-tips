@@ -94,9 +94,9 @@ describe('isExcludedFromExport', () => {
 });
 
 describe('slugifyRule', () => {
-  it('truncates at a word boundary', () => {
-    const slug = slugifyRule('Consider using ChangeDetectionStrategy.OnPush for every components.');
-    expect(slug).toBe('consider-using-changedetectionstrategy-onpush-for-every');
-    expect(slug.length).toBeLessThanOrEqual(60);
+  it('keeps the whole rule', () => {
+    expect(slugifyRule('Consider using ChangeDetectionStrategy.OnPush for every components.')).toBe(
+      'consider-using-changedetectionstrategy-onpush-for-every-components',
+    );
   });
 });

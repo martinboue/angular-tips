@@ -18,22 +18,14 @@ export class Slugger {
   }
 }
 
-const MAX_RULE_SLUG_LENGTH = 60;
-
-/** Slug of a rule: lowercase words separated by hyphens, truncated at a word boundary. */
-export function slugifyRule(text: string, maxLength = MAX_RULE_SLUG_LENGTH): string {
-  const slug = text
+/** Slug of a rule: lowercase words separated by hyphens. It is NOT truncated, so that IDs stay unambiguous. */
+export function slugifyRule(text: string): string {
+  return text
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '');
-  if (slug.length <= maxLength) {
-    return slug;
-  }
-  const cut = slug.slice(0, maxLength + 1);
-  const boundary = cut.lastIndexOf('-');
-  return (boundary > 0 ? cut.slice(0, boundary) : cut.slice(0, maxLength)).replace(/-+$/, '');
 }
 
 /** cyrb53 hash, 53 bits as a 14 characters hexadecimal string. Not cryptographic. */
