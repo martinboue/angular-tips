@@ -7,7 +7,7 @@ import {useLocation} from '@docusaurus/router';
 import {diffManifest, ImportError, readManifests, type DiffResult} from '@site/src/export-tips/import';
 import {
   buildSkillFiles,
-  defaultSkillOptions,
+  DEFAULT_SKILL_OPTIONS,
   exportedTips,
   renderBundle,
   sanitizeSkillName,
@@ -16,6 +16,7 @@ import {estimateTokens} from '@site/src/export-tips/text';
 import {
   DEFAULT_EXPORT_OPTIONS,
   TIP_LEVELS,
+  type TipLevel,
   type DocTips,
   type Manifest,
   type Tip,
@@ -25,7 +26,7 @@ import {copyText, downloadMarkdown, downloadSkillZip} from './browser';
 import CopyIcon from './icons/copy.svg';
 import DownloadIcon from './icons/download.svg';
 import OptionToggles from './OptionToggles';
-import TipTree from './TipTree';
+import TipTree, {checkState, Checkbox} from './TipTree';
 import styles from './styles.module.css';
 
 const GUIDE_PATH = '/getting-started/use-with-ai';
@@ -101,7 +102,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
   const [query, setQuery] = useState('');
   const [skillOverrides, setSkillOverrides] = useState<{name?: string; description?: string}>({});
   const [revealIds, setRevealIds] = useState<ReadonlySet<string>>(new Set());
-  const [preselected, setPreselected] = useState(false);
   const [imported, setImported] = useState<ImportedState | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -113,7 +113,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     if (tip && allIds.includes(tip)) {
       setSelected(new Set([tip]));
       setRevealIds(new Set([tip]));
-      setPreselected(true);
     } else {
       const pages = params.getAll('page');
       const category = params.get('category');
@@ -123,7 +122,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
         setSelected(new Set(ids));
         // Expands the pages, unless there are too many of them
         setRevealIds(new Set(pages.length > 0 ? ids : []));
-        setPreselected(true);
       }
     }
     // Only when the page is opened.
@@ -131,10 +129,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
   }, []);
 
   const matchingIds = useMemo(() => matchingTipIds(docs, query), [docs, query]);
-  const isVisible = useCallback(
-    (tip: Tip) => options.levels.includes(tip.level) && matchingIds.has(tip.id),
-    [options.levels, matchingIds],
-  );
+  const isVisible = useCallback((tip: Tip) => matchingIds.has(tip.id), [matchingIds]);
 
   const visibleIds = useMemo(
     () => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.filter(isVisible).map((t) => t.id))),
@@ -154,7 +149,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     [version, docs, selected, options],
   );
 
-  const skillDefaults = defaultSkillOptions(version, exportedDocs);
+  const skillDefaults = DEFAULT_SKILL_OPTIONS;
   const skill = {
     name: skillOverrides.name ?? skillDefaults.name,
     description: skillOverrides.description ?? skillDefaults.description,
@@ -167,11 +162,19 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     setSelected(next);
   };
 
-  const levelToggle = (level: (typeof TIP_LEVELS)[number], checked: boolean) =>
-    setOptions({
-      ...options,
-      levels: TIP_LEVELS.filter((l) => (l === level ? checked : options.levels.includes(l))),
-    });
+  const visibleTips = useMemo(
+    () => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.filter(isVisible))),
+    [docs, isVisible],
+  );
+
+  /** Selects or unselects the tips of a level, among the tips matching the search. */
+  const toggleLevel = (level: TipLevel) => {
+    const tips = visibleTips.filter((tip) => tip.level === level);
+    const next = new Set(selected);
+    const all = tips.every((tip) => selected.has(tip.id));
+    tips.forEach((tip) => (all ? next.delete(tip.id) : next.add(tip.id)));
+    setSelected(next);
+  };
 
   const importFiles = async (files: File[]) => {
     if (files.length === 0) {
@@ -188,7 +191,6 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
       setRevealIds(new Set());
       setImported({manifest, diff, fileNames: files.map((file) => file.name)});
       setImportError(null);
-      setPreselected(false);
       setQuery('');
     } catch (error) {
       setImportError(error instanceof ImportError ? error.message : 'This file could not be read.');
@@ -222,28 +224,13 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
           Export tips for AI agents
         </Heading>
         <p>
-          Choose the tips you want to give to your AI agent, then download them as an agent skill or as a single
-          Markdown file. You can import a previous export to update it. Tips are exported for the version you are
-          browsing, use the version selector in the navigation bar to change it.{' '}
-          <Link to={GUIDE_PATH}>Read the guide</Link>.
+          Create your own AI agent skill or instruction by selecting the tips you want to include. You can also import a previous skill to update it.
+          Tips are exported for the version you are browsing, use the version selector in the navigation bar to change it.{' '}
+          <Link to={GUIDE_PATH}>More info</Link>.
         </p>
 
         <div className={styles.layout}>
           <section aria-label="Tips">
-            {preselected && (
-              <div className="alert alert--info margin-bottom--md">
-                Only the tips you came with are selected.{' '}
-                <button
-                  type="button"
-                  className="button button--link button--sm"
-                  onClick={() => {
-                    setSelected(new Set(allIds));
-                    setPreselected(false);
-                  }}>
-                  Select all tips
-                </button>
-              </div>
-            )}
             <div className={styles.toolbar}>
               <input
                 type="search"
@@ -255,11 +242,13 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
               />
               {TIP_LEVELS.map((level) => (
                 <label key={level} className={styles.inline}>
-                  <input
-                    type="checkbox"
-                    className={styles.checkbox}
-                    checked={options.levels.includes(level)}
-                    onChange={(event) => levelToggle(level, event.target.checked)}
+                  <Checkbox
+                    state={checkState(
+                      visibleTips.filter((tip) => tip.level === level),
+                      selected,
+                    )}
+                    label={`Select ${level} tips`}
+                    onChange={() => toggleLevel(level)}
                   />
                   {level.charAt(0).toUpperCase() + level.slice(1)}
                 </label>

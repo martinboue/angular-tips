@@ -67,13 +67,11 @@ export interface TipsDataset {
 }
 
 export interface ExportOptions {
-  levels: TipLevel[];
   includeWhy: boolean;
   includeExamples: boolean;
 }
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
-  levels: [...TIP_LEVELS],
   includeWhy: true,
   includeExamples: true,
 };

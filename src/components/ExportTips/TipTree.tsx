@@ -3,14 +3,14 @@ import clsx from 'clsx';
 import type {DocTips, Tip} from '@site/src/export-tips/types';
 import styles from './styles.module.css';
 
-type CheckState = 'none' | 'some' | 'all';
+export type CheckState = 'none' | 'some' | 'all';
 
-function checkState(tips: Tip[], selected: ReadonlySet<string>): CheckState {
+export function checkState(tips: Tip[], selected: ReadonlySet<string>): CheckState {
   const count = tips.filter((tip) => selected.has(tip.id)).length;
   return count === 0 ? 'none' : count === tips.length ? 'all' : 'some';
 }
 
-function Checkbox({state, label, onChange}: {state: CheckState; label: string; onChange: () => void}) {
+export function Checkbox({state, label, onChange}: {state: CheckState; label: string; onChange: () => void}) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) {

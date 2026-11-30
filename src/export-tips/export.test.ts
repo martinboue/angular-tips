@@ -63,10 +63,10 @@ describe('export files', () => {
     expect(markdown).not.toContain('manifest');
   });
 
-  it('only exports selected tips of the enabled levels', () => {
-    const options = {...DEFAULT_EXPORT_OPTIONS, levels: ['do' as const]};
-    expect(createManifest(version, docs, selected, options).tips.map((t) => t.id)).toEqual(['a/s1/do-one']);
-    expect(renderBundle(dataset, new Set(['a/s1/do-one']), DEFAULT_EXPORT_OPTIONS)).not.toContain('avoid');
+  it('only exports selected tips', () => {
+    const only = new Set(['a/s1/do-one']);
+    expect(createManifest(version, docs, only, DEFAULT_EXPORT_OPTIONS).tips.map((t) => t.id)).toEqual(['a/s1/do-one']);
+    expect(renderBundle(dataset, only, DEFAULT_EXPORT_OPTIONS)).not.toContain('avoid');
   });
 
   it('reads manifests from json files, and merges them', () => {

@@ -80,7 +80,7 @@ These files only exist after `npm run build`, not with `npm start`. They are add
 
 - The URL parameters `tip`, `page` and `category` define the initial selection. Without parameter, everything is selected.
 - [`TipTree.tsx`](../../src/components/ExportTips/TipTree.tsx) is the tri-state tree (category → page → section → tip). Search matches tips, sections, pages and categories.
-- Options: levels (Do / Consider / Avoid), "Why?" explanations, code examples, skill name and description.
+- The Do / Consider / Avoid checkboxes select or unselect all the tips of a level. Options: "Why?" explanations, code examples, skill name and description.
 - Files are built **in the browser** with the pure functions of [`serialize.ts`](../../src/export-tips/serialize.ts), then downloaded through a `Blob` (zip created with `fflate`), or copied to the clipboard ([`browser.ts`](../../src/components/ExportTips/browser.ts)).
 
 ### Exported formats

@@ -11,7 +11,7 @@ export function exportedTips(doc: DocTips, selected: ReadonlySet<string>, option
 }
 
 function exportedSectionTips(tips: Tip[], selected: ReadonlySet<string>, options: ExportOptions): Tip[] {
-  return tips.filter((tip) => selected.has(tip.id) && options.levels.includes(tip.level));
+  return tips.filter((tip) => selected.has(tip.id));
 }
 
 export function renderTip(tip: Tip, options: ExportOptions): string {
@@ -109,17 +109,11 @@ export function sanitizeSkillName(name: string): string {
   );
 }
 
-export function defaultSkillOptions(version: VersionInfo, docs: DocTips[]): SkillOptions {
-  const topics = docs.map((doc) => doc.title.toLowerCase()).slice(0, 8);
-  const covering = topics.length ? ` covering ${topics.join(', ')}` : '';
-  return {
-    name: 'angular-tips',
-    description: (
-      `Angular ${version.label} best practices from ngtips.com${covering}. ` +
-      `Use when writing, reviewing or refactoring Angular ${version.label} code.`
-    ).slice(0, 1024),
-  };
-}
+export const DEFAULT_SKILL_OPTIONS: SkillOptions = {
+  name: 'angular-tips',
+  description:
+    'Angular best practices from ngtips.com. Use when writing, reviewing, refactoring or answering questions about Angular code: components, templates, signals and reactivity, routing, forms, HTTP, dependency injection, testing, performance, project structure and more.',
+};
 
 export function referencePath(docId: string): string {
   return `references/${docId.replace(/\//g, '--')}.md`;
@@ -146,11 +140,9 @@ export function buildSkillFiles(
   const docs = dataset.docs.filter((doc) => exportedTips(doc, selected, options).length > 0);
   const files: Record<string, string> = {};
   const index: string[] = [];
-  let total = 0;
 
   for (const doc of docs) {
     const count = exportedTips(doc, selected, options).length;
-    total += count;
     const path = referencePath(doc.docId);
     files[path] = `${renderDoc(doc, selected, options)}\n`;
     const summary = doc.summary ? `: ${oneLine(doc.summary)}` : '';
@@ -170,8 +162,8 @@ export function buildSkillFiles(
 
   files['SKILL.md'] = [
     frontmatter,
-    heading(1, `Angular ${version.label} tips`),
-    `${total} best practices for Angular ${version.label}, exported from ${dataset.siteUrl}.`,
+    heading(1, `Angular v${version.label} tips`),
+    `Best practices for Angular v${version.label}, exported from ${dataset.siteUrl}.`,
     heading(2, 'How to use'),
     `Before writing or reviewing Angular code, read the references matching the task. ${LEGEND}`,
     'Tips may come with a "Why?" explanation and examples, where ❌ is a bad example and ✅ is a good example.',
