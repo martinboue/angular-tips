@@ -69,6 +69,17 @@ describe('collectTips', () => {
     expect(sections.map((s) => s.slug)).toEqual(['overview']);
   });
 
+  it('keeps a section without tip when one of its sub-sections has tips, to keep the heading tree', async () => {
+    const {sections} = await collect(
+      '## Parent\n\n### Child\n\n**Do** it.\n\n#### Grandchild\n\n**Do** that.\n\n## Empty\n\n### Also empty\n\nNothing.',
+    );
+    expect(sections.map((s) => [s.slug, s.level])).toEqual([
+      ['parent', 2],
+      ['child', 3],
+      ['grandchild', 4],
+    ]);
+  });
+
   it('rewrites links and images without touching the rest of the markdown', async () => {
     const {sections} = await collect('## A\n\n**Do** read [this](../x#y) and `[not](a)`.', 'page/sample', (url) => `https://site/${url}`);
     expect(sections[0].tips[0].blocks[0].markdown).toBe('**Do** read [this](https://site/../x#y) and `[not](a)`.');

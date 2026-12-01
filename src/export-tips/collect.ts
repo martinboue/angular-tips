@@ -31,7 +31,7 @@ export interface CollectedRule {
 export interface CollectedDoc {
   title: string;
   summary: string;
-  /** Only sections containing at least one tip. */
+  /** Sections containing at least one tip, or having a sub-section which does (to keep the table of contents tree). */
   sections: TipSection[];
   rules: CollectedRule[];
 }
@@ -111,6 +111,21 @@ function applyEdits(source: string, from: number, to: number, edits: Edit[]): st
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Filter keeping the sections which have tips, or sub-sections (deeper headings that follow) having tips. */
+function hasTipsInTree(sections: TipSection[]) {
+  return (section: TipSection, index: number): boolean => {
+    if (section.tips.length > 0) {
+      return true;
+    }
+    for (let i = index + 1; i < sections.length && sections[i].level > section.level; i++) {
+      if (sections[i].tips.length > 0) {
+        return true;
+      }
+    }
+    return false;
+  };
 }
 
 export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOptions): CollectedDoc {
@@ -236,5 +251,5 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
   }
   closeTip();
 
-  return {title, summary, sections: sections.filter((s) => s.tips.length > 0), rules};
+  return {title, summary, sections: sections.filter(hasTipsInTree(sections)), rules};
 }

@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
-import type {DocTips, Tip} from '@site/src/export-tips/types';
+import type {DocTips, Tip, TipSection} from '@site/src/export-tips/types';
 import styles from './styles.module.css';
 
 export type CheckState = 'none' | 'some' | 'all';
@@ -36,6 +36,11 @@ function InlineCode({text}: {text: string}) {
       {text.split('`').map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part))}
     </>
   );
+}
+
+interface SectionNode {
+  section: TipSection;
+  children: SectionNode[];
 }
 
 export interface TipTreeProps {
@@ -113,23 +118,67 @@ export default function TipTree({
     );
   };
 
-  const renderSections = (doc: DocTips, depth: number) =>
-    doc.sections.flatMap((section) => {
-      const tips = section.tips.filter(isVisible);
-      if (tips.length === 0) {
-        return [];
+  /** Sections nested like the headings of the page, i.e. like its table of contents. */
+  const sectionTree = (doc: DocTips): SectionNode[] => {
+    const roots: SectionNode[] = [];
+    const stack: SectionNode[] = [];
+    for (const section of doc.sections) {
+      const node: SectionNode = {section, children: []};
+      while (stack.length > 0 && stack[stack.length - 1].section.level >= section.level) {
+        stack.pop();
       }
-      const key = `${doc.docId}/${section.slug}`;
-      return [renderNode(key, section.title, tips, <ul className={styles.list}>{tips.map((tip) => renderTip(tip, depth))}</ul>, depth)];
-    });
+      (stack.length > 0 ? stack[stack.length - 1].children : roots).push(node);
+      stack.push(node);
+    }
+    return roots;
+  };
 
-  const categories = useMemo(() => {
-    const groups = new Map<string, DocTips[]>();
+  const nodeTips = ({section, children}: SectionNode): Tip[] => [
+    ...section.tips.filter(isVisible),
+    ...children.flatMap(nodeTips),
+  ];
+
+  const renderSectionNode = (doc: DocTips, node: SectionNode, depth: number): ReactNode[] => {
+    const tips = nodeTips(node);
+    if (tips.length === 0) {
+      return [];
+    }
+    const {section} = node;
+    return [
+      renderNode(
+        `${doc.docId}/${section.slug}`,
+        section.title,
+        tips,
+        <ul className={styles.list}>
+          {section.tips.filter(isVisible).map((tip) => renderTip(tip, depth))}
+          {node.children.flatMap((child) => renderSectionNode(doc, child, depth + 1))}
+        </ul>,
+        depth,
+      ),
+    ];
+  };
+
+  const renderSections = (doc: DocTips, depth: number) =>
+    sectionTree(doc).flatMap((node) => renderSectionNode(doc, node, depth));
+
+  /** Pages in the order of the sidebar: pages of a category are grouped where the category appears first. */
+  const groups = useMemo(() => {
+    const result: Array<{category: string | null; docs: DocTips[]}> = [];
+    const byCategory = new Map<string, DocTips[]>();
     docs.forEach((doc) => {
-      const label = doc.category ?? '';
-      groups.set(label, [...(groups.get(label) ?? []), doc]);
+      if (!doc.category) {
+        result.push({category: null, docs: [doc]});
+        return;
+      }
+      let categoryDocs = byCategory.get(doc.category);
+      if (!categoryDocs) {
+        categoryDocs = [];
+        byCategory.set(doc.category, categoryDocs);
+        result.push({category: doc.category, docs: categoryDocs});
+      }
+      categoryDocs.push(doc);
     });
-    return [...groups.entries()];
+    return result;
   }, [docs]);
 
   const visibleTips = (doc: DocTips) => doc.sections.flatMap((section) => section.tips.filter(isVisible));
@@ -143,7 +192,7 @@ export default function TipTree({
 
   return (
     <ul className={styles.list}>
-      {categories.flatMap(([category, categoryDocs]) => {
+      {groups.flatMap(({category, docs: categoryDocs}) => {
         if (!category) {
           return categoryDocs.flatMap((doc) => renderDoc(doc, 0));
         }
