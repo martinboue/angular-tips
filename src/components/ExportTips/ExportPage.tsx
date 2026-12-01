@@ -198,6 +198,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     <Layout title="Export for AI" description="Export Angular tips for AI agents.">
       <main className="container margin-vert--lg">
         <span className="badge badge--secondary">Version: {version.label}</span>
+        <span className="badge badge--danger margin-left--sm">Experimental</span>
         <Heading as="h1">
           Export Angular Tips for AI agents
         </Heading>
