@@ -1,6 +1,5 @@
 ---
 exclude_from_export: true
-sidebar_position: 1.5
 sidebar_label: Use with AI
 sidebar_class_name: new
 ---
@@ -13,9 +12,23 @@ You can build your own custom skill by selecting only the tips you need, and upd
 Tips are exported for the version you are browsing. To export the tips of another Angular version, switch to it with the version selector in the navigation bar first. The version is written in every export.
 :::
 
-## Export tips
+## Install all tips
 
-To export tips for your AI agent:
+To install all the latest Angular tips as a skill, the easiest way is using the [skills.sh](https://skills.sh) CLI:
+
+```bash
+npx skills add https://ngtips.com
+```
+
+You can install a specific version of Angular Tips by adding the version number to the URL, for example:
+
+```bash
+npx skills add https://ngtips.com/20
+```
+
+## Install selection of tips
+
+To install a selection of Angular tips for your AI agent:
 
 1. Open [Export for AI](/ai-export) and select the tips you want.
 2. Choose the options, with or without "Why?" explanations and examples.
@@ -54,9 +67,10 @@ Single Markdown file is useful for agents without skills support: paste it in `A
 
 [`llms.txt`](pathname:///llms.txt) and [`llms-full.txt`](pathname:///llms-full.txt) are text files available for agents browsing the web. First one is an index only, second one contains all the tips.
 
-## Update angular-tips skill
+## Updating selection of tips
 
-Tips evolve, so is Angular. To update anglar-tips skill exported from an older version of Angular Tips: 
+Tips evolve, so is Angular. If you have exported a custom selection of tips, we recommend regularly updating it, at least when upgrading Angular. 
+To update the Angular Tips skill exported from an older version of Angular Tips: 
 
 1. Open [Export for AI](/ai-export) on the version you want.
 2. Import `assets/angular-tips.manifest.json` file of your old skill. Your old selection is restored if the tips are still available in the new version.

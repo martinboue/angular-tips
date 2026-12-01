@@ -62,6 +62,7 @@ A page is left out of the export data (tree, skill, `llms.txt`) if it has no tip
 - stores each dataset as a JSON file (`createData`) and adds one **route** per version: `/ai-export` for the current version, `/21/ai-export`, `/20/ai-export`, … Each route loads only its own version.
 - publishes **global data** (`setGlobalData`): for each version, its export route. The navbar item and the version dropdown use it to link to the export page of a version.
 - on `postBuild`, writes `llms.txt` (index) and `llms-full.txt` (all tips) for each version in the output folder, e.g. `build/llms.txt` and `build/21/llms.txt`.
+- on `postBuild`, publishes the skill containing all the tips of each version, for `npx skills add <url>` ([`well-known.ts`](well-known.ts)): `/.well-known/agent-skills/index.json` and the skill archive `angular-tips-<version>.zip`, following the [Agent Skills discovery](https://github.com/cloudflare/agent-skills-discovery-rfc) proposal. The index gives the SHA-256 of the archive, which the CLI verifies. The archive contains the skill folder itself (`SKILL.md` at its root, no wrapper folder). Each version is published in its own folder (`/21/.well-known/…`), and the current version is also published at the root (`/.well-known/…`) and in `/<current version>/.well-known/…`. So `npx skills add https://ngtips.com` installs the current version, and `https://ngtips.com/21` or `https://ngtips.com/22` a specific one.
 
 These files only exist after `npm run build`, not with `npm start`. They are added to the sitemap with the `createSitemapItems` option of the sitemap plugin in `docusaurus.config.ts`.
 
@@ -91,7 +92,7 @@ These files only exist after `npm run build`, not with `npm start`. They are add
 
 ### Updating a previous export
 
-The manifest of a skill is `{format, angularVersion, generatedAt, options, tips: [{id, hash}]}`. When the user drops it on the export page ([`import.ts`](../../src/export-tips/import.ts)):
+The manifest of a skill is `{format, angularVersion, options, tips: [{id, hash}]}`. When the user drops it on the export page ([`import.ts`](../../src/export-tips/import.ts)):
 
 1. The file is read locally and validated (`.json` only, `format` must be supported).
 2. Each tip is looked up in the dataset of the browsed version, **by ID and hash**.

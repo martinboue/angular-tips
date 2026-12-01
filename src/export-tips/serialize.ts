@@ -83,12 +83,10 @@ export function createManifest(
   docs: DocTips[],
   selected: ReadonlySet<string>,
   options: ExportOptions,
-  generatedAt = new Date().toISOString(),
 ): Manifest {
   return {
     format: 1,
     angularVersion: version.label,
-    generatedAt,
     options,
     tips: docs.flatMap((doc) => exportedTips(doc, selected, options).map(({id, hash}) => ({id, hash}))),
   };
@@ -155,7 +153,6 @@ export function buildSkillFiles(
   selected: ReadonlySet<string>,
   options: ExportOptions,
   skill: SkillOptions,
-  generatedAt = new Date().toISOString(),
 ): Record<string, string> {
   const {version} = dataset;
   const docs = dataset.docs.filter((doc) => exportedTips(doc, selected, options).length > 0);
@@ -177,7 +174,6 @@ export function buildSkillFiles(
     'metadata:',
     `  source: ${yamlString(dataset.siteUrl)}`,
     `  angular-tips-version: ${yamlString(version.label)}`,
-    `  generated: ${yamlString(generatedAt)}`,
     '---',
   ].join('\n');
 
@@ -193,7 +189,7 @@ export function buildSkillFiles(
   ].join('\n\n') + '\n';
 
   files[`assets/${MANIFEST_FILE}`] =
-    `${JSON.stringify(createManifest(version, docs, selected, options, generatedAt), null, 2)}\n`;
+    `${JSON.stringify(createManifest(version, docs, selected, options), null, 2)}\n`;
   return files;
 }
 

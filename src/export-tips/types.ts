@@ -95,7 +95,6 @@ export interface ManifestTip {
 export interface Manifest {
   format: 1;
   angularVersion: string;
-  generatedAt: string;
   options: ExportOptions;
   tips: ManifestTip[];
 }

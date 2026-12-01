@@ -1,6 +1,7 @@
 import React, {useCallback, useMemo, useState, type DragEvent} from 'react';
 import clsx from 'clsx';
 import Layout from '@theme/Layout';
+import CodeBlock from '@theme/CodeBlock';
 import Heading from '@theme/Heading';
 import Link from '@docusaurus/Link';
 import {diffManifest, ImportError, readManifests, type DiffResult} from '@site/src/export-tips/import';
@@ -194,6 +195,9 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // The current version is served at the root of the site, the other versions with their number
+  const installCommand = `npx skills add ${dataset.siteUrl}${version.path}`;
+
   return (
     <Layout title="Export for AI" description="Export Angular tips for AI agents.">
       <main className="container margin-vert--lg">
@@ -202,10 +206,10 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
         <Heading as="h1">
           Export Angular Tips for AI agents
         </Heading>
+        <p>Install all Angular Tips as a skill v{version.label} with a single command:</p>
+        <CodeBlock language="bash">{installCommand}</CodeBlock>
         <p>
-          Create your own AI agent skill or instruction by selecting the tips you want to include. You can also import an old version skill to update it.
-          <br></br>Tips are exported for the version you are browsing, switch to another version in the navigation bar.{' '}
-          <Link to={GUIDE_PATH}>See more</Link>.
+          ...or create your own skill by selecting the tips you want to include from Angular Tips. You can also import an old version skill to update it. <Link to={GUIDE_PATH}>See more</Link>.
         </p>
 
         <div className={styles.layout}>

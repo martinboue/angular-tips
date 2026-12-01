@@ -26,7 +26,6 @@ function doc(docId: string, sections: Record<string, Tip[]>): DocTips {
 const manifestOf = (tips: Array<[string, string]>): Manifest => ({
   format: 1,
   angularVersion: '21',
-  generatedAt: '2026-01-01T00:00:00.000Z',
   options: DEFAULT_EXPORT_OPTIONS,
   tips: tips.map(([id, hash]) => ({id, hash})),
 });

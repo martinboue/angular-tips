@@ -4,6 +4,7 @@ import type {LoadContext, Plugin} from '@docusaurus/types';
 import {buildLlmsIndex, renderBundle} from '../../src/export-tips/serialize';
 import {DEFAULT_EXPORT_OPTIONS, docTips, type TipsDataset} from '../../src/export-tips/types';
 import {buildDataset, type VersionLike} from './dataset';
+import {writeWellKnownSkill} from './well-known';
 
 export const PLUGIN_NAME = 'docusaurus-plugin-export-tips';
 
@@ -59,6 +60,7 @@ export default function exportTipsPlugin(context: LoadContext): Plugin {
           join(dir, 'llms-full.txt'),
           renderBundle(dataset, allTips, DEFAULT_EXPORT_OPTIONS),
         );
+        await writeWellKnownSkill(outDir, dataset);
       }
     },
   };
