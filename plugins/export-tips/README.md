@@ -36,14 +36,20 @@ Files are never uploaded anywhere: importing a previous export, building a zip o
 
 ### 1. What is a tip?
 
-A tip is a paragraph starting with **Do**, **Consider** or **Avoid** (`**Do** …`), followed by everything up to the next tip or heading: examples, `:::info[Why?]` blocks, other admonitions, lists.
+A tip is a paragraph starting with **Do**, **Consider** or **Avoid** (`**Do** …`), followed by everything up to the next tip or heading: examples, `:::info[Why?]` blocks, other admonitions, lists, JSX blocks.
 
 [`collect.ts`](../../src/export-tips/collect.ts) walks the MDX syntax tree (mdast) of a page and produces, for each tip:
 
-- an **ID**: `<page>/<section>/<tip>`, e.g. `component/change-detection/zoneless/consider-using-zoneless`, where the last part is the whole tip text slugified. It is readable and needs no change in the `.mdx` files. Section slugs match the heading anchors of Docusaurus. Duplicates get a `-2` suffix.
+- an **ID**: `<page>/<section>/<tip>`, e.g. `component/change-detection/zoneless/consider-using-zoneless`, where the last part is the whole tip text slugified. Tips located before the first heading have no section: `<page>/<tip>`. The page of an `index` file is identified by its folder (`http/index.mdx` is the page `http`, so `http/<section>/<tip>`). It is readable and needs no change in the `.mdx` files. Section slugs match the heading anchors of Docusaurus. Duplicates get a `-2` suffix.
 - a **hash** of the tip content (ignoring whitespace), used to detect changes between two versions.
-- **blocks** (`rule`, `why`, `example`, `text`) so that the user can leave out "Why?" or code examples.
+- **blocks** (`rule`, `why`, `example`, `text`) so that the user can leave out "Why?" or examples. Examples are code blocks, and lists containing ❌/✅ items (at any depth).
 - a Markdown rendering where admonitions become blockquotes and relative links become absolute (`links.ts`), so the text stays usable outside the site.
+
+It also keeps, for each page:
+- the **page intro**: everything between the title and the first heading (or the first tip), always exported;
+- the **section intro**: the text between a heading and its first tip.
+
+**JSX blocks** (such as `<details>`) are not exported as such: their content is, in a blockquote, and `<summary>` becomes a bold label. Imports, `{…}` expressions, front matter and `mdx-code-block` fences (used by Docusaurus to render components) are ignored.
 
 Pages are parsed with `unified` + `remark-parse` + `remark-mdx` (+ directive, frontmatter and gfm), like Docusaurus does ([`parse.ts`](parse.ts)).
 
@@ -58,6 +64,8 @@ A page is left out of the export data (tree, skill, `llms.txt`) if it has no tip
 - on `postBuild`, writes `llms.txt` (index) and `llms-full.txt` (all tips) for each version in the output folder, e.g. `build/llms.txt` and `build/21/llms.txt`.
 
 These files only exist after `npm run build`, not with `npm start`. They are added to the sitemap with the `createSitemapItems` option of the sitemap plugin in `docusaurus.config.ts`.
+
+**URLs in exports always contain the version number**, also for the current version, which is served at the root of the site (`https://ngtips.com/22/routing` rather than `https://ngtips.com/routing`). This keeps links in exported skills valid when the version is not the current one anymore. For the current version, `docusaurus.config.ts` redirects `/<current version>/…` to `/…` (`@docusaurus/plugin-client-redirects`), see `currentVersion` there.
 
 ## Browser (front side)
 

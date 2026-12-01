@@ -20,7 +20,7 @@ To create a new version of Angular Tips:
     - [Getting started > Angular Version](./docs/getting-started/index.mdx#angular-version)
     - Other occurences of `<previous_version_number>`.
 3. Update [docusaurus.config.ts](./docusaurus.config.ts):
-    - Set `presets > docs > versions > current > label` to the new version number.
+    - Set `currentVersion` to the new version number.
     - Add a new entry in `presets > docs > versions` for the previous version.
 4. Delete `draft: true` pages in the new `versioned_docs/version-vX` folder if any.
 5. Remove `sidebar_class_name: new` and `sidebar_class_name: updated` in `docs` folder.

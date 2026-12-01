@@ -1,6 +1,6 @@
 import {strFromU8} from 'fflate';
 import {MANIFEST_FILE} from './serialize';
-import type {DocTips, Manifest, Tip} from './types';
+import {docTips, type DocTips, type Manifest, type Tip} from './types';
 
 export class ImportError extends Error {}
 
@@ -61,7 +61,7 @@ export interface DiffResult {
 
 /** Compares the tips of a previous export with the tips of the current version, by ID and hash. */
 export function diffManifest(manifest: Manifest, docs: DocTips[]): DiffResult {
-  const current = new Map(docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips)).map((tip) => [tip.id, tip]));
+  const current = new Map(docs.flatMap(docTips).map((tip) => [tip.id, tip]));
   const result: DiffResult = {unchanged: [], notFound: []};
   for (const previous of manifest.tips) {
     const tip = current.get(previous.id);

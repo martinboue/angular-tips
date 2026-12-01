@@ -1,13 +1,13 @@
-import type {DocTips, ExportOptions, Manifest, Tip, TipsDataset, VersionInfo} from './types';
+import {docTips, type DocTips, type ExportOptions, type Manifest, type Tip, type TipSection, type TipsDataset, type VersionInfo} from './types';
 
 export const MANIFEST_FILE = 'angular-tips.manifest.json';
 
 const LEGEND =
   '**Do** tips must always be followed. **Consider** tips should generally be followed, deviate only with a good reason. **Avoid** tips should almost never be done.';
 
-/** Tips that are selected and match the level filter. */
+/** Tips of a page that are selected. */
 export function exportedTips(doc: DocTips, selected: ReadonlySet<string>, options: ExportOptions): Tip[] {
-  return doc.sections.flatMap((section) => exportedSectionTips(section.tips, selected, options));
+  return exportedSectionTips(docTips(doc), selected, options);
 }
 
 function exportedSectionTips(tips: Tip[], selected: ReadonlySet<string>, options: ExportOptions): Tip[] {
@@ -31,6 +31,21 @@ function heading(level: number, text: string): string {
   return `${'#'.repeat(Math.min(Math.max(level, 1), 6))} ${text}`;
 }
 
+/** Whether a sub-section of the section (the deeper headings that follow it) has selected tips. */
+function hasSelectedSubSection(
+  sections: TipSection[],
+  index: number,
+  selected: ReadonlySet<string>,
+  options: ExportOptions,
+): boolean {
+  for (let i = index + 1; i < sections.length && sections[i].level > sections[index].level; i++) {
+    if (exportedSectionTips(sections[i].tips, selected, options).length > 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Renders the exported tips of a page, or an empty string if there is none. */
 export function renderDoc(
   doc: DocTips,
@@ -40,18 +55,24 @@ export function renderDoc(
   titleSuffix = '',
 ): string {
   const parts: string[] = [];
-  for (const section of doc.sections) {
+  const pageTips = exportedSectionTips(doc.tips, selected, options);
+  if (doc.intro) {
+    parts.push(doc.intro);
+  }
+  parts.push(...pageTips.map((tip) => renderTip(tip, options)));
+  doc.sections.forEach((section, index) => {
     const tips = exportedSectionTips(section.tips, selected, options);
-    if (tips.length === 0) {
-      continue;
+    // A section is written when it, or one of its sub-sections, has selected tips, to keep its intro and the heading tree
+    if (tips.length === 0 && !hasSelectedSubSection(doc.sections, index, selected, options)) {
+      return;
     }
     parts.push(heading(section.level + headingOffset, section.title));
     if (section.intro) {
       parts.push(section.intro);
     }
     parts.push(...tips.map((tip) => renderTip(tip, options)));
-  }
-  if (parts.length === 0) {
+  });
+  if (exportedTips(doc, selected, options).length === 0) {
     return '';
   }
   return [heading(1 + headingOffset, `${doc.title}${titleSuffix}`), `Source: ${doc.url}`, ...parts].join('\n\n');
@@ -190,7 +211,7 @@ export function buildLlmsIndex(dataset: TipsDataset, fullTextUrl: string): strin
   for (const category of categories) {
     lines.push('', `## ${category ?? 'Guides'}`, '');
     for (const doc of docs.filter((d) => d.category === category)) {
-      const count = doc.sections.reduce((sum, section) => sum + section.tips.length, 0);
+      const count = docTips(doc).length;
       const summary = doc.summary ? oneLine(doc.summary) : `${count} tips`;
       lines.push(`- [${doc.title}](${doc.url}): ${summary}`);
     }

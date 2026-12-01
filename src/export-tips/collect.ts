@@ -6,11 +6,12 @@ export interface MdNode {
   type: string;
   name?: string;
   depth?: number;
+  lang?: string | null;
   value?: string;
   url?: string;
   children?: MdNode[];
   data?: Record<string, unknown>;
-  position?: {start: {offset?: number}; end: {offset?: number}};
+  position?: {start: {offset?: number; column?: number}; end: {offset?: number}};
 }
 
 export interface CollectOptions {
@@ -31,6 +32,10 @@ export interface CollectedRule {
 export interface CollectedDoc {
   title: string;
   summary: string;
+  /** Everything located between the title and the first heading, or the first tip. */
+  intro: string;
+  /** Tips located before any heading. */
+  tips: Tip[];
   /** Sections containing at least one tip, or having a sub-section which does (to keep the table of contents tree). */
   sections: TipSection[];
   rules: CollectedRule[];
@@ -42,7 +47,12 @@ const RULE_LABELS: Record<string, TipLevel> = {
   Avoid: 'avoid',
 };
 
-const IGNORED_NODES = new Set(['yaml', 'mdxjsEsm', 'mdxFlowExpression', 'mdxJsxFlowElement']);
+const IGNORED_NODES = new Set(['yaml', 'mdxjsEsm', 'mdxFlowExpression']);
+
+/** Language of the code blocks used by Docusaurus to render components, which are not content. */
+const MDX_CODE_BLOCK = 'mdx-code-block';
+
+const EXAMPLE_MARKER = /^\s*[❌✅]/u;
 const LINK_NODES = new Set(['link', 'image', 'definition']);
 
 interface Edit {
@@ -113,6 +123,21 @@ function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Whether a list contains ❌/✅ items, at any depth: such a list shows examples. */
+function isExampleList(list: MdNode): boolean {
+  return (list.children ?? []).some(
+    (item) =>
+      (item.children?.[0] && EXAMPLE_MARKER.test(toText(item.children[0]))) ||
+      (item.children ?? []).some((child) => child.type === 'list' && isExampleList(child)),
+  );
+}
+
+const quote = (text: string): string =>
+  text
+    .split('\n')
+    .map((line) => (line ? `> ${line}` : '>'))
+    .join('\n');
+
 /** Filter keeping the sections which have tips, or sub-sections (deeper headings that follow) having tips. */
 function hasTipsInTree(sections: TipSection[]) {
   return (section: TipSection, index: number): boolean => {
@@ -137,7 +162,17 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
   const markdownOf = (nodes: MdNode[]): string => {
     const from = nodes[0].position!.start.offset!;
     const to = nodes[nodes.length - 1].position!.end.offset!;
-    return applyEdits(source, from, to, edits);
+    const markdown = applyEdits(source, from, to, edits);
+    // Content indented in a JSX element keeps its indentation on the following lines: remove it
+    const indent = (nodes[0].position!.start.column ?? 1) - 1;
+    if (indent === 0) {
+      return markdown;
+    }
+    const strip = new RegExp(`^ {1,${indent}}`);
+    return markdown
+      .split('\n')
+      .map((line, index) => (index === 0 ? line : line.replace(strip, '')))
+      .join('\n');
   };
 
   const admonitionBlock = (node: MdNode): TipBlock | null => {
@@ -158,6 +193,26 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
     return {kind, markdown};
   };
 
+  /** Content of a JSX element, as markdown. Its tags are not kept: only what it contains. */
+  const jsxContent = (node: MdNode): string =>
+    (node.children ?? [])
+      .map((child) => {
+        if (child.type === 'mdxJsxFlowElement') {
+          return jsxContent(child);
+        }
+        if (IGNORED_NODES.has(child.type) || !child.position) {
+          return '';
+        }
+        // `<summary>Title</summary>` on one line is parsed as a paragraph containing an inline element
+        const inline = child.type === 'paragraph' && child.children?.length === 1 ? child.children[0] : null;
+        if (inline?.type === 'mdxJsxTextElement' && inline.name === 'summary') {
+          return `**${toText(inline).trim()}**`;
+        }
+        return toBlock(child)?.markdown ?? '';
+      })
+      .filter(Boolean)
+      .join('\n\n');
+
   const toBlock = (node: MdNode): TipBlock | null => {
     if (IGNORED_NODES.has(node.type) || !node.position) {
       return null;
@@ -165,13 +220,22 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
     if (node.type === 'containerDirective') {
       return admonitionBlock(node);
     }
-    return {kind: node.type === 'code' ? 'example' : 'text', markdown: markdownOf([node])};
+    if (node.type === 'mdxJsxFlowElement') {
+      const content = jsxContent(node);
+      return content ? {kind: 'text', markdown: quote(content)} : null;
+    }
+    if (node.type === 'code') {
+      return node.lang === MDX_CODE_BLOCK ? null : {kind: 'example', markdown: markdownOf([node])};
+    }
+    return {kind: node.type === 'list' && isExampleList(node) ? 'example' : 'text', markdown: markdownOf([node])};
   };
 
   const slugger = new Slugger();
   const usedIds = new Set<string>();
   const sections: TipSection[] = [];
+  const pageTips: Tip[] = [];
   const rules: CollectedRule[] = [];
+  const introBlocks: string[] = [];
   let title = '';
   let summary = '';
   let section: TipSection | null = null;
@@ -182,14 +246,6 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
       current.tip.hash = hashSource(current.raw.join('\n'));
       current = null;
     }
-  };
-
-  const ensureSection = (): TipSection => {
-    if (!section) {
-      section = {slug: 'overview', title: 'Overview', level: 2, intro: '', tips: []};
-      sections.push(section);
-    }
-    return section;
   };
 
   const uniqueId = (base: string): string => {
@@ -219,16 +275,17 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
     const level = getRuleLevel(node);
     if (level) {
       closeTip();
-      const target = ensureSection();
       const ruleText = toText(node).replace(/\s+/g, ' ').trim();
+      const ruleSlug = slugifyRule(ruleText);
       const tip: Tip = {
-        id: uniqueId(`${docId}/${target.slug}/${slugifyRule(ruleText)}`),
+        // Tips located before any heading have no section in their ID
+        id: uniqueId(section ? `${docId}/${section.slug}/${ruleSlug}` : `${docId}/${ruleSlug}`),
         level,
         title: ruleText,
         hash: '',
         blocks: [{kind: 'rule', markdown: markdownOf([node])}],
       };
-      target.tips.push(tip);
+      (section ? section.tips : pageTips).push(tip);
       rules.push({tip, node});
       current = {tip, raw: [source.slice(node.position!.start.offset, node.position!.end.offset)]};
       continue;
@@ -245,11 +302,21 @@ export function collectTips(root: MdNode, {docId, source, rewriteUrl}: CollectOp
       if (block.kind === 'text') {
         section.intro = section.intro ? `${section.intro}\n\n${block.markdown}` : block.markdown;
       }
-    } else if (!summary && node.type === 'paragraph') {
-      summary = block.markdown;
+    } else {
+      introBlocks.push(block.markdown);
+      if (!summary && node.type === 'paragraph') {
+        summary = block.markdown;
+      }
     }
   }
   closeTip();
 
-  return {title, summary, sections: sections.filter(hasTipsInTree(sections)), rules};
+  return {
+    title,
+    summary,
+    intro: introBlocks.join('\n\n'),
+    tips: pageTips,
+    sections: sections.filter(hasTipsInTree(sections)),
+    rules,
+  };
 }

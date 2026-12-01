@@ -2,7 +2,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import type {LoadContext, Plugin} from '@docusaurus/types';
 import {buildLlmsIndex, renderBundle} from '../../src/export-tips/serialize';
-import {DEFAULT_EXPORT_OPTIONS, type TipsDataset} from '../../src/export-tips/types';
+import {DEFAULT_EXPORT_OPTIONS, docTips, type TipsDataset} from '../../src/export-tips/types';
 import {buildDataset, type VersionLike} from './dataset';
 
 export const PLUGIN_NAME = 'docusaurus-plugin-export-tips';
@@ -52,7 +52,7 @@ export default function exportTipsPlugin(context: LoadContext): Plugin {
       for (const dataset of datasets) {
         const dir = join(outDir, dataset.version.path);
         const fullTextUrl = `${dataset.siteUrl}${dataset.version.path}/llms-full.txt`;
-        const allTips = new Set(dataset.docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.map((t) => t.id))));
+        const allTips = new Set(dataset.docs.flatMap((doc) => docTips(doc).map((t) => t.id)));
         await mkdir(dir, {recursive: true});
         await writeFile(join(dir, 'llms.txt'), buildLlmsIndex(dataset, fullTextUrl));
         await writeFile(

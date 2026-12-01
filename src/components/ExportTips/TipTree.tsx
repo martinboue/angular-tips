@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
-import type {DocTips, Tip, TipSection} from '@site/src/export-tips/types';
+import {docTips, type DocTips, type Tip, type TipSection} from '@site/src/export-tips/types';
 import styles from './styles.module.css';
 
 export type CheckState = 'none' | 'some' | 'all';
@@ -181,13 +181,19 @@ export default function TipTree({
     return result;
   }, [docs]);
 
-  const visibleTips = (doc: DocTips) => doc.sections.flatMap((section) => section.tips.filter(isVisible));
+  const visibleTips = (doc: DocTips) => docTips(doc).filter(isVisible);
+
+  /** What a page contains: its tips located before any heading, then its sections. */
+  const renderDocContent = (doc: DocTips, depth: number): ReactNode[] => [
+    ...doc.tips.filter(isVisible).map((tip) => renderTip(tip, depth)),
+    ...renderSections(doc, depth + 1),
+  ];
 
   const renderDoc = (doc: DocTips, depth: number) => {
     const tips = visibleTips(doc);
     return tips.length === 0
       ? []
-      : [renderNode(doc.docId, doc.title, tips, <ul className={styles.list}>{renderSections(doc, depth + 1)}</ul>, depth)];
+      : [renderNode(doc.docId, doc.title, tips, <ul className={styles.list}>{renderDocContent(doc, depth)}</ul>, depth)];
   };
 
   return (
@@ -197,17 +203,23 @@ export default function TipTree({
           return categoryDocs.flatMap((doc) => renderDoc(doc, 0));
         }
         const tips = categoryDocs.flatMap(visibleTips);
-        return tips.length === 0
-          ? []
-          : [
-              renderNode(
-                `category:${category}`,
-                category,
-                tips,
-                <ul className={styles.list}>{categoryDocs.flatMap((doc) => renderDoc(doc, 1))}</ul>,
-                0,
-              ),
-            ];
+        if (tips.length === 0) {
+          return [];
+        }
+        // The index page of a category is the category itself, not one of its children
+        const indexDoc = categoryDocs.find((doc) => doc.categoryIndex);
+        return [
+          renderNode(
+            `category:${category}`,
+            category,
+            tips,
+            <ul className={styles.list}>
+              {indexDoc ? renderDocContent(indexDoc, 0) : []}
+              {categoryDocs.filter((doc) => doc !== indexDoc).flatMap((doc) => renderDoc(doc, 1))}
+            </ul>,
+            0,
+          ),
+        ];
       })}
     </ul>
   );

@@ -64,9 +64,94 @@ describe('collectTips', () => {
     expect(sections[0].intro).toBe('Some context.');
   });
 
-  it('puts tips located before any heading in an overview section and ignores sections without tip', async () => {
-    const {sections} = await collect('# T\n\n**Do** early.\n\n## Empty\n\nNothing.');
-    expect(sections.map((s) => s.slug)).toEqual(['overview']);
+  it('gives tips located before any heading an ID without section, and ignores sections without tip', async () => {
+    const {tips, sections, rules} = await collect('# T\n\n**Do** early.\n\n## Empty\n\nNothing.');
+    expect(tips.map((t) => t.id)).toEqual(['page/sample/do-early']);
+    expect(rules).toHaveLength(1);
+    expect(sections).toEqual([]);
+  });
+
+  it('keeps everything located between the title and the first heading as the page intro', async () => {
+    const {intro, summary} = await collect(
+      '# T\n\nFirst paragraph.\n\n```ts\nconst a = 1;\n```\n\n:::tip\nHint.\n:::\n\n## A\n\n**Do** it.',
+    );
+    expect(intro).toBe('First paragraph.\n\n```ts\nconst a = 1;\n```\n\n> **Tip** Hint.');
+    expect(summary).toBe('First paragraph.');
+  });
+
+  it('puts the content following a tip located before any heading in that tip, not in the page intro', async () => {
+    const {intro, tips} = await collect('# T\n\nIntro.\n\n**Do** early.\n\nAfter the tip.\n\n## A\n\n**Do** it.');
+    expect(intro).toBe('Intro.');
+    expect(tips[0].blocks.map((b) => b.markdown)).toEqual(['**Do** early.', 'After the tip.']);
+  });
+
+  it('keeps the content of JSX blocks in a quote, and the label of summaries', async () => {
+    const source = [
+      '## A',
+      '',
+      '**Do** it.',
+      '',
+      '<details>',
+      '  <summary>What is it?</summary>',
+      '',
+      '  It is a thing.',
+      '',
+      '  - one',
+      '  - two',
+      '</details>',
+      '',
+      '<br/>',
+    ].join('\n');
+    const {sections} = await collect(source);
+    const blocks = sections[0].tips[0].blocks;
+    expect(blocks.map((b) => b.kind)).toEqual(['rule', 'text']);
+    expect(blocks[1].markdown).toBe('> **What is it?**\n>\n> It is a thing.\n>\n> - one\n> - two');
+  });
+
+  it('ignores imports, expressions and mdx-code-block, which are not content', async () => {
+    const source = [
+      'import Foo from "./foo";',
+      '',
+      '## A',
+      '',
+      '**Do** it.',
+      '',
+      '{/* a comment */}',
+      '',
+      '```mdx-code-block',
+      "import DocCardList from '@theme/DocCardList';",
+      '',
+      '<DocCardList />',
+      '```',
+    ].join('\n');
+    const {sections, intro} = await collect(source);
+    expect(sections[0].tips[0].blocks).toHaveLength(1);
+    expect(intro).toBe('');
+  });
+
+  it('classifies lists of ❌/✅ items as examples, at any depth, and other lists as text', async () => {
+    const source = [
+      '## A',
+      '',
+      '**Do** this.',
+      '- ❌ bad',
+      '- ✅ good',
+      '',
+      '**Do** that.',
+      '- With primitives:',
+      '  - ❌ bad',
+      '  - ✅ good',
+      '',
+      '**Do** other.',
+      '- first point',
+      '- second point',
+    ].join('\n');
+    const {sections} = await collect(source);
+    expect(sections[0].tips.map((t) => t.blocks.map((b) => b.kind))).toEqual([
+      ['rule', 'example'],
+      ['rule', 'example'],
+      ['rule', 'text'],
+    ]);
   });
 
   it('keeps a section without tip when one of its sub-sections has tips, to keep the heading tree', async () => {

@@ -14,6 +14,7 @@ import {
 import {estimateTokens} from '@site/src/export-tips/text';
 import {
   DEFAULT_EXPORT_OPTIONS,
+  docTips,
   TIP_LEVELS,
   type TipLevel,
   type DocTips,
@@ -79,6 +80,11 @@ function matchingTipIds(docs: DocTips[], query: string): Set<string> {
   const ids = new Set<string>();
   for (const doc of docs) {
     const docMatches = !text || includes(doc.title) || includes(doc.category);
+    for (const tip of doc.tips) {
+      if (docMatches || includes(tip.title) || tip.id.includes(text)) {
+        ids.add(tip.id);
+      }
+    }
     for (const section of doc.sections) {
       const sectionMatches = docMatches || includes(section.title);
       for (const tip of section.tips) {
@@ -93,7 +99,7 @@ function matchingTipIds(docs: DocTips[], query: string): Set<string> {
 
 export default function ExportPage({dataset}: {dataset: TipsDataset}): React.ReactNode {
   const {version, docs} = dataset;
-  const allIds = useMemo(() => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.map((t) => t.id))), [docs]);
+  const allIds = useMemo(() => docs.flatMap((doc) => docTips(doc).map((t) => t.id)), [docs]);
 
   const [selected, setSelected] = useState<Set<string>>(() => new Set(allIds));
   const [options, setOptions] = useState(DEFAULT_EXPORT_OPTIONS);
@@ -108,7 +114,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
   const isVisible = useCallback((tip: Tip) => matchingIds.has(tip.id), [matchingIds]);
 
   const visibleIds = useMemo(
-    () => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.filter(isVisible).map((t) => t.id))),
+    () => docs.flatMap((doc) => docTips(doc).filter(isVisible).map((t) => t.id)),
     [docs, isVisible],
   );
 
@@ -138,10 +144,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
     setSelected(next);
   };
 
-  const visibleTips = useMemo(
-    () => docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.filter(isVisible))),
-    [docs, isVisible],
-  );
+  const visibleTips = useMemo(() => docs.flatMap((doc) => docTips(doc).filter(isVisible)), [docs, isVisible]);
 
   /** Selects or unselects the tips of a level, among the tips matching the search. */
   const toggleLevel = (level: TipLevel) => {

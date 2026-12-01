@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {strToU8} from 'fflate';
 import {diffManifest, ImportError, readManifests} from './import';
-import {buildSkillFiles, createManifest, DEFAULT_SKILL_OPTIONS, renderBundle} from './serialize';
+import {buildSkillFiles, createManifest, DEFAULT_SKILL_OPTIONS, renderBundle, renderDoc} from './serialize';
 import {DEFAULT_EXPORT_OPTIONS, type DocTips, type Manifest, type Tip, type VersionInfo} from './types';
 
 const version: VersionInfo = {name: 'current', label: '22', path: ''};
@@ -17,6 +17,8 @@ function doc(docId: string, sections: Record<string, Tip[]>): DocTips {
     url: `https://ngtips.com/${docId}`,
     category: null,
     summary: '',
+    intro: '',
+    tips: [],
     sections: Object.entries(sections).map(([slug, tips]) => ({slug, title: slug, level: 2, intro: '', tips})),
   };
 }
@@ -49,6 +51,66 @@ describe('diffManifest', () => {
     );
     expect(diff.unchanged.map((t) => t.id)).toEqual(['a/s1/do-same']);
     expect(diff.notFound.map((t) => t.id)).toEqual(['a/s1/do-changed', 'a/old/do-moved-here', 'a/s1/do-deleted']);
+  });
+});
+
+describe('renderDoc', () => {
+  const block = (kind: 'rule' | 'example' | 'why' | 'text', markdown: string) => ({kind, markdown});
+  const page: DocTips = {
+    docId: 'p',
+    title: 'Page',
+    url: 'https://ngtips.com/p',
+    category: null,
+    summary: '',
+    intro: 'Page intro.',
+    tips: [{id: 'p/early', level: 'do', title: 'early', hash: 'h', blocks: [block('rule', '**Do** early.')]}],
+    sections: [
+      {slug: 'parent', title: 'Parent', level: 2, intro: 'Parent intro.', tips: []},
+      {
+        slug: 'child',
+        title: 'Child',
+        level: 3,
+        intro: '',
+        tips: [
+          {
+            id: 'p/child/x',
+            level: 'do',
+            title: 'x',
+            hash: 'h',
+            blocks: [
+              block('rule', '**Do** x.'),
+              block('example', '- ❌ bad\n- ✅ good'),
+              block('example', '```ts\nconst a = 1;\n```'),
+              block('why', '> **Why?** Because.'),
+            ],
+          },
+        ],
+      },
+      {slug: 'other', title: 'Other', level: 2, intro: 'Other intro.', tips: []},
+    ],
+  };
+  const all = new Set(['p/early', 'p/child/x']);
+
+  it('writes the page intro, then the tips before any heading, then the sections', () => {
+    const markdown = renderDoc(page, all, DEFAULT_EXPORT_OPTIONS);
+    expect(markdown.indexOf('Page intro.')).toBeLessThan(markdown.indexOf('**Do** early.'));
+    expect(markdown.indexOf('**Do** early.')).toBeLessThan(markdown.indexOf('## Parent'));
+  });
+
+  it('writes the heading and the intro of a section having selected sub-sections, but not of other sections', () => {
+    const markdown = renderDoc(page, all, DEFAULT_EXPORT_OPTIONS);
+    expect(markdown).toContain('## Parent\n\nParent intro.\n\n### Child');
+    expect(markdown).not.toContain('Other');
+  });
+
+  it('removes code blocks and ❌/✅ lists when examples are not included, and the why when it is not included', () => {
+    const markdown = renderDoc(page, all, {...DEFAULT_EXPORT_OPTIONS, includeExamples: false, includeWhy: false});
+    expect(markdown).toContain('**Do** x.');
+    expect(markdown).not.toMatch(/❌|✅|const a|Because/);
+  });
+
+  it('writes nothing for a page without selected tip, even if it has an intro', () => {
+    expect(renderDoc(page, new Set(), DEFAULT_EXPORT_OPTIONS)).toBe('');
   });
 });
 

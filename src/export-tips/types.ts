@@ -7,9 +7,9 @@ export type BlockKind =
   | 'rule'
   /** A "Why?" admonition. */
   | 'why'
-  /** A code block. */
+  /** A code block, or a list of ❌/✅ examples. */
   | 'example'
-  /** Any other content: paragraphs, lists, tables, other admonitions. */
+  /** Any other content: paragraphs, lists, tables, other admonitions, JSX blocks (as a quote). */
   | 'text';
 
 export interface TipBlock {
@@ -19,7 +19,7 @@ export interface TipBlock {
 }
 
 export interface Tip {
-  /** Stable and human-readable ID: `<doc-id>/<section-slug>/<rule-slug>`. */
+  /** Stable and human-readable ID: `<doc-id>/<section-slug>/<rule-slug>`, or `<doc-id>/<rule-slug>` before any heading. */
   id: string;
   level: TipLevel;
   /** Plain text of the rule, e.g. "Consider using `OnPush` for every component." */
@@ -46,9 +46,20 @@ export interface DocTips {
   url: string;
   /** Sidebar category label, or null for root pages. */
   category: string | null;
+  /** Whether this page is the index page of its category: it is then displayed as the category itself. */
+  categoryIndex?: boolean;
   /** First paragraph of the page. */
   summary: string;
+  /** Everything located between the page title and the first heading, or the first tip. */
+  intro: string;
+  /** Tips located before any heading. */
+  tips: Tip[];
   sections: TipSection[];
+}
+
+/** All the tips of a page, in document order. */
+export function docTips(doc: Pick<DocTips, 'tips' | 'sections'>): Tip[] {
+  return [...doc.tips, ...doc.sections.flatMap((section) => section.tips)];
 }
 
 export interface VersionInfo {

@@ -8,6 +8,9 @@ import exportTips from './plugins/export-tips';
 const appName = 'Angular Tips';
 const organizationName = 'martinboue';
 const repository = `https://github.com/${organizationName}/${projectName}`;
+// Angular major version of the current docs, which are served at the root of the site
+const currentVersion = '22';
+const oldVersions = versions.filter((version) => version !== 'current');
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -50,7 +53,24 @@ const config: Config = {
     locales: ['en'],
   },
 
-  plugins: [exportTips],
+  plugins: [
+    exportTips,
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // The current version is served at the root, and also available at /<current version>, so that URLs
+        // with the version number stay valid when it becomes an old version.
+        createRedirects: (existingPath: string) => {
+          const isOldVersion = oldVersions.some((v) => existingPath === `/${v}` || existingPath.startsWith(`/${v}/`));
+          const isCurrentVersion = existingPath === `/${currentVersion}` || existingPath.startsWith(`/${currentVersion}/`);
+          if (isOldVersion || isCurrentVersion || existingPath.endsWith('.html')) {
+            return undefined;
+          }
+          return `/${currentVersion}${existingPath === '/' ? '' : existingPath}`;
+        },
+      },
+    ],
+  ],
 
   presets: [
     [
@@ -64,7 +84,7 @@ const config: Config = {
           lastVersion: 'current',
           versions: {
             current: {
-              label: '22',
+              label: currentVersion,
             },
             '21': {
               banner: 'none',

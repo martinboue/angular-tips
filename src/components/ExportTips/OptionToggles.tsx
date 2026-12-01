@@ -14,19 +14,19 @@ export default function OptionToggles({options, onChange}: Props) {
         <input
           type="checkbox"
           className={styles.checkbox}
-          checked={options.includeWhy}
-          onChange={(event) => onChange({...options, includeWhy: event.target.checked})}
+          checked={options.includeExamples}
+          onChange={(event) => onChange({...options, includeExamples: event.target.checked})}
         />
-        Include "Why?" explanations
+        Include examples
       </label>
       <label className={styles.inline}>
         <input
           type="checkbox"
           className={styles.checkbox}
-          checked={options.includeExamples}
-          onChange={(event) => onChange({...options, includeExamples: event.target.checked})}
+          checked={options.includeWhy}
+          onChange={(event) => onChange({...options, includeWhy: event.target.checked})}
         />
-        Include code examples
+        Include "Why?" blocks
       </label>
     </>
   );

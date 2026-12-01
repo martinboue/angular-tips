@@ -2,6 +2,7 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {join, posix} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import {parseDocPath} from '../../src/export-tips/doc-id';
+import {docTips} from '../../src/export-tips/types';
 import {buildDataset, type VersionLike} from './dataset';
 
 const siteDir = join(__dirname, '../..');
@@ -23,7 +24,7 @@ function versionFromFolder(folder: string, versionName: string): VersionLike {
     path: versionName === 'current' ? '/' : `/${versionName}`,
     docs: listDocs(folder).map((file) => {
       const id = parseDocPath(file)!.docId;
-      return {id, title: id, source: `@site/${file}`, permalink: `/${id}`};
+      return {id, title: id, source: `@site/${file}`, permalink: versionName === 'current' ? `/${id}` : `/${versionName}/${id}`};
     }),
   };
 }
@@ -40,7 +41,7 @@ describe.each(versions)('real docs of version $versionName', (version) => {
 
   it('finds every tip written as a Do, Consider or Avoid paragraph, with unique IDs', async () => {
     const dataset = await buildDataset(version, options);
-    const ids = dataset.docs.flatMap((doc) => doc.sections.flatMap((s) => s.tips.map((t) => t.id)));
+    const ids = dataset.docs.flatMap((doc) => docTips(doc).map((t) => t.id));
     expect(new Set(ids).size).toBe(ids.length);
 
     let expected = 0;
@@ -57,8 +58,20 @@ describe.each(versions)('real docs of version $versionName', (version) => {
   it('only contains absolute links', async () => {
     const dataset = await buildDataset(version, options);
     const markdown = dataset.docs
-      .flatMap((doc) => doc.sections.flatMap((s) => s.tips.flatMap((t) => t.blocks.map((b) => b.markdown))))
+      .flatMap((doc) => docTips(doc).flatMap((t) => t.blocks.map((b) => b.markdown)))
       .join('\n');
     expect(markdown).not.toMatch(/\]\((\.|[a-z-]+\.mdx?)/);
+  });
+
+  it('always has the version number in URLs, also for the current version, which is served at the root', async () => {
+    const dataset = await buildDataset(version, options);
+    const label = dataset.version.label;
+    expect(dataset.docs.every((doc) => doc.url.startsWith(`https://ngtips.com/${label}/`))).toBe(true);
+    const links = dataset.docs
+      .flatMap((doc) => docTips(doc).flatMap((t) => t.blocks.map((b) => b.markdown)))
+      .join('\n')
+      .match(/\]\(https:\/\/ngtips\.com\/[^)]*\)/g);
+    expect(links?.length).toBeGreaterThan(0);
+    expect(links?.every((link) => link.startsWith(`](https://ngtips.com/${label}/`))).toBe(true);
   });
 });
