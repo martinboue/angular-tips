@@ -221,7 +221,7 @@ const config: Config = {
     },
     announcementBar: {
       id: 'export-for-ai',
-      content: `🤖 Give Angular tips to your AI agents! <a href="/ai-export">Learn more</a> 👀`,
+      content: `🤖 Give Angular tips to your AI agents! <a href="/ai-export">Try now</a> 👀`,
     },
   } satisfies Preset.ThemeConfig,
 };
