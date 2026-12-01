@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {strToU8} from 'fflate';
 import {diffManifest, ImportError, readManifests} from './import';
-import {createManifest, renderBundle} from './serialize';
+import {buildSkillFiles, createManifest, DEFAULT_SKILL_OPTIONS, renderBundle} from './serialize';
 import {DEFAULT_EXPORT_OPTIONS, type DocTips, type Manifest, type Tip, type VersionInfo} from './types';
 
 const version: VersionInfo = {name: 'current', label: '22', path: ''};
@@ -61,6 +61,13 @@ describe('export files', () => {
     const markdown = renderBundle(dataset, selected, DEFAULT_EXPORT_OPTIONS);
     expect(markdown).toContain('# a (Angular 22)');
     expect(markdown).not.toContain('manifest');
+  });
+
+  it('names the reference files after the page, with a single dash between parent and child', () => {
+    const nested = [doc('general/typing', {s1: [tip('general/typing/s1/do-one')]})];
+    const files = buildSkillFiles({version, siteUrl: 'https://ngtips.com', docs: nested}, new Set(['general/typing/s1/do-one']), DEFAULT_EXPORT_OPTIONS, DEFAULT_SKILL_OPTIONS);
+    expect(Object.keys(files)).toContain('references/general-typing.md');
+    expect(files['SKILL.md']).toContain('(references/general-typing.md)');
   });
 
   it('only exports selected tips', () => {

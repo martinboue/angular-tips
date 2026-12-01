@@ -196,12 +196,12 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
       <main className="container margin-vert--lg">
         <span className="badge badge--secondary">Version: {version.label}</span>
         <Heading as="h1">
-          Export tips for AI agents
+          Export Angular Tips for AI agents
         </Heading>
         <p>
-          Create your own AI agent skill or instruction by selecting the tips you want to include. You can also import a previous skill to update it.
-          Tips are exported for the version you are browsing, use the version selector in the navigation bar to change it.{' '}
-          <Link to={GUIDE_PATH}>More info</Link>.
+          Create your own AI agent skill or instruction by selecting the tips you want to include. You can also import an old version skill to update it.
+          <br></br>Tips are exported for the version you are browsing, switch to another version in the navigation bar.{' '}
+          <Link to={GUIDE_PATH}>See more</Link>.
         </p>
 
         <div className={styles.layout}>
@@ -297,7 +297,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
             </div>
 
             <div className={styles.card}>
-              <Heading as="h2">Update a previous export</Heading>
+              <Heading as="h2">Already have a skill? Update it:</Heading>
               <div
                 className={clsx(styles.dropzone, dragging && styles.dropzoneActive)}
                 onDragOver={(event) => {

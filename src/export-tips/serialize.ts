@@ -116,7 +116,7 @@ export const DEFAULT_SKILL_OPTIONS: SkillOptions = {
 };
 
 export function referencePath(docId: string): string {
-  return `references/${docId.replace(/\//g, '--')}.md`;
+  return `references/${docId.replace(/\//g, '-')}.md`;
 }
 
 function oneLine(text: string, maxLength = 200): string {

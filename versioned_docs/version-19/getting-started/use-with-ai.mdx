@@ -1,0 +1,64 @@
+---
+exclude_from_export: true
+sidebar_position: 1.5
+sidebar_label: Use with AI
+sidebar_class_name: new
+---
+# Use Angular Tips with AI
+
+Give Angular Tips to your AI agent, so that the code it writes and reviews follows best practices.
+You can build your own custom skill by selecting only the tips you need, and update it when new tips are added.
+
+:::info[Which Angular version?]
+Tips are exported for the version you are browsing. To export the tips of another Angular version, switch to it with the version selector in the navigation bar first. The version is written in every export.
+:::
+
+## Export tips
+
+To export tips for your AI agent:
+
+1. Open [Export for AI](/ai-export) and select the tips you want.
+2. Choose the options, with or without "Why?" explanations and code examples.
+3. Download as your prefered format: Agent skill or single Markdown file.
+
+### Skill
+Agent skill is the recommended format. It follows the [Agent Skills](https://agentskills.io) open standard. 
+Agent first reads a short index (`SKILL.md`) and only opens the references it needs, so it does not load all the tips for every task.
+
+```
+angular-tips/
+├── SKILL.md                             # description, how to read the tips, index of references
+├── references/
+│   ├── routing.md    # one file per page, with the selected tips only
+│   └── state-management.md      
+│   └── ...
+└── assets/angular-tips.manifest.json    # used to update this skill
+```
+
+To import this skill in your project, unzip it in the skills folder of your agent, for example:
+
+| Agent | Folder |
+| --- | --- |
+| Open standard | `.agents/skills/` |
+| GitHub Copilot | `.github/skills/` |
+| Claude Code | `.claude/skills/` |
+| Gemini | `.gemini/skills/` |
+
+Check the documentation of your agent for the supported locations.
+
+### Instruction
+
+Single Markdown file is useful for agents without skills support: paste it in `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` or any instruction file.
+
+### llmms.txt and llms-full.txt
+
+[`llms.txt`](pathname:///llms.txt) and [`llms-full.txt`](pathname:///llms-full.txt) are text files available for agents browsing the web. First one is an index only, second one contains all the tips.
+
+## Update angular-tips skill
+
+Tips evolve, so is Angular. To update anglar-tips skill exported from an older version of Angular Tips: 
+
+1. Open [Export for AI](/ai-export) on the version you want.
+2. Import `assets/angular-tips.manifest.json` file of your old skill. Your old selection is restored if the tips are still available in the new version.
+3. Update your tips selection.
+4. Download the new skill, and replace the old one in your agent's skills folder.

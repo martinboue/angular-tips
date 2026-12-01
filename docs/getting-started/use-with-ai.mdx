@@ -6,9 +6,8 @@ sidebar_class_name: new
 ---
 # Use Angular Tips with AI
 
-Give the tips of this site to your AI agent, so that the code it writes and reviews follows them.
-
-You can export only the tips you need, and later import a previous export to see what changed and refresh it.
+Give Angular Tips to your AI agent, so that the code it writes and reviews follows best practices.
+You can build your own custom skill by selecting only the tips you need, and update it when new tips are added.
 
 :::info[Which Angular version?]
 Tips are exported for the version you are browsing. To export the tips of another Angular version, switch to it with the version selector in the navigation bar first. The version is written in every export.
@@ -16,59 +15,50 @@ Tips are exported for the version you are browsing. To export the tips of anothe
 
 ## Export tips
 
-Open **Export for AI** in the navigation bar, to start from all the tips.
+To export tips for your AI agent:
 
-1. Select the tips you want.
+1. Open [Export for AI](/ai-export) and select the tips you want.
 2. Choose the options, with or without "Why?" explanations and code examples.
-3. Download an **agent skill** (`.zip`) or a **single Markdown file** (`.md`).
+3. Download as your prefered format: Agent skill or single Markdown file.
 
-### Formats
-
-#### Skill
-Agent skill is the recommended format. It follows the open [Agent Skills](https://agentskills.io) format: the agent first reads a short index (`SKILL.md`) and only opens the references it needs, so it does not load all the tips for every task.
+### Skill
+Agent skill is the recommended format. It follows the [Agent Skills](https://agentskills.io) open standard. 
+Agent first reads a short index (`SKILL.md`) and only opens the references it needs, so it does not load all the tips for every task.
 
 ```
 angular-tips/
 ├── SKILL.md                             # description, how to read the tips, index of references
 ├── references/
-│   ├── component--change-detection.md   # one file per page, with the selected tips only
-│   └── http--error-handling.md      
+│   ├── routing.md    # one file per page, with the selected tips only
+│   └── state-management.md      
 │   └── ...
 └── assets/angular-tips.manifest.json    # used to update this skill
 ```
 
-Unzip it in the skills folder of your agent, for example:
+To import this skill in your project, unzip it in the skills folder of your agent, for example:
 
 | Agent | Folder |
 | --- | --- |
 | Open standard | `.agents/skills/` |
 | GitHub Copilot | `.github/skills/` |
 | Claude Code | `.claude/skills/` |
+| Gemini | `.gemini/skills/` |
 
 Check the documentation of your agent for the supported locations.
 
-#### Instruction
+### Instruction
 
-Single Markdown file is useful for agents without skills support: paste it in `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` or any instruction file. It cannot be imported again to update it, use the agent skill for that.
+Single Markdown file is useful for agents without skills support: paste it in `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md` or any instruction file.
 
-#### llmms.txt / llms-full.txt
+### llmms.txt and llms-full.txt
 
-llms.txt is also available for tools that read it automatically: [`/llms.txt`](pathname:///llms.txt) is an index of the pages, and [`/llms-full.txt`](pathname:///llms-full.txt) contains all the tips.
+[`llms.txt`](pathname:///llms.txt) and [`llms-full.txt`](pathname:///llms-full.txt) are text files available for agents browsing the web. First one is an index only, second one contains all the tips.
 
-## Update a previous export
+## Update angular-tips skill
 
-Tips evolve. To update an export, open **Export for AI** on the version you want and drop the `assets/angular-tips.manifest.json` file of your previous skill in the **Update a previous export** box (find it in the skills folder where you unzipped the skill). Several manifests can be imported at once.
+Tips evolve, so is Angular. To update anglar-tips skill exported from an older version of Angular Tips: 
 
-The options of your previous export are restored, and its tips are compared with the current ones:
-
-- Tips that did not change are **selected**.
-- Tips that were **deleted**, **changed**, renamed or moved to another section are listed as **not found**, and are not selected. Tips are recognized by their ID and content, so a tip whose content changed is not found. Look for it in the tips list to select its new version.
-
-Tips added since your export are not selected either, you can pick them in the tips list.
-
-Then download the export again. It replaces the previous one.
-
-You can also import an export made for another Angular version, for example to upgrade from Angular 21 to 22: browse the new version, import your export, and download it again. Tips are compared with the version you are browsing, and the new export is written for that version.
-
-
-
+1. Open [Export for AI](/ai-export) on the version you want.
+2. Import `assets/angular-tips.manifest.json` file of your old skill. Your old selection is restored if the tips are still available in the new version.
+3. Update your tips selection.
+4. Download the new skill, and replace the old one in your agent's skills folder.
