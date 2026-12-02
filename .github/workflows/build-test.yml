@@ -1,21 +1,21 @@
-name: Test deployment
+name: Build & test
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: '**'
 
 jobs:
-  test-deploy:
-    name: Test deployment
+  build-test:
+    name: Build & test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
 
       - name: Install dependencies
@@ -24,5 +24,5 @@ jobs:
       - name: Build website
         run: npm run build
 
-      - name: Run test
+      - name: Run tests
         run: npm run test
