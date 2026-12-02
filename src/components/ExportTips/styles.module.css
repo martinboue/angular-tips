@@ -178,6 +178,19 @@
   font: inherit;
 }
 
+.toolbarGroup {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+}
+
+/* On mobile, the search bar has its own line, the filters are on the next one */
+@media (max-width: 600px) {
+  .search {
+    flex-basis: 100%;
+  }
+}
+
 .inline {
   display: inline-flex;
   align-items: center;

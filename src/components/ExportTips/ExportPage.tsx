@@ -223,25 +223,30 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
-              {TIP_LEVELS.map((level) => (
-                <label key={level} className={styles.inline}>
-                  <Checkbox
-                    state={checkState(
-                      visibleTips.filter((tip) => tip.level === level),
-                      selected,
-                    )}
-                    label={`Select ${level} tips`}
-                    onChange={() => toggleLevel(level)}
-                  />
-                  {level.charAt(0).toUpperCase() + level.slice(1)}
-                </label>
-              ))}
-              <button type="button" className="button button--secondary button--sm" onClick={() => selectVisible(true)}>
-                Select all
-              </button>
-              <button type="button" className="button button--secondary button--sm" onClick={() => selectVisible(false)}>
-                Select none
-              </button>
+              {/* Kept together: the levels, and the buttons, are never split on several lines */}
+              <div className={styles.toolbarGroup}>
+                {TIP_LEVELS.map((level) => (
+                  <label key={level} className={styles.inline}>
+                    <Checkbox
+                      state={checkState(
+                        visibleTips.filter((tip) => tip.level === level),
+                        selected,
+                      )}
+                      label={`Select ${level} tips`}
+                      onChange={() => toggleLevel(level)}
+                    />
+                    {level.charAt(0).toUpperCase() + level.slice(1)}
+                  </label>
+                ))}
+              </div>
+              <div className={styles.toolbarGroup}>
+                <button type="button" className="button button--secondary button--sm" onClick={() => selectVisible(true)}>
+                  Select all
+                </button>
+                <button type="button" className="button button--secondary button--sm" onClick={() => selectVisible(false)}>
+                  Select none
+                </button>
+              </div>
             </div>
             <TipTree
               docs={docs}
