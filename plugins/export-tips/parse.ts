@@ -15,7 +15,7 @@ export function parseMdx(source: string): Promise<MdNode> {
         import('remark-gfm'),
         import('remark-mdx'),
       ]);
-    return unified().use(remarkParse).use(frontmatter).use(directive).use(gfm).use(mdx) as unknown as Parser;
+    return unified().use(remarkParse).use(frontmatter).use(directive).use(gfm).use(mdx) as Parser;
   })();
   return parser.then((p) => p.parse(source));
 }
