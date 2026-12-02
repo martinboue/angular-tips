@@ -55,6 +55,8 @@ export interface DocTips {
   /** Tips located before any heading. */
   tips: Tip[];
   sections: TipSection[];
+  /** Last update of the page, in milliseconds since the epoch, as displayed by Docusaurus. */
+  lastUpdatedAt?: number;
 }
 
 /** All the tips of a page, in document order. */

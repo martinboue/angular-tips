@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {strFromU8, unzipSync} from 'fflate';
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import type {DocTips, TipsDataset} from '../../src/export-tips/types';
 import {buildWellKnownSkill, wellKnownFolders} from './well-known';
 
@@ -12,6 +12,7 @@ const doc: DocTips = {
   summary: 'Typing guide.',
   intro: '',
   tips: [],
+  lastUpdatedAt: Date.UTC(2026, 3, 17, 14, 53, 24),
   sections: [
     {
       slug: 'general-guidelines',
@@ -70,6 +71,63 @@ describe('buildWellKnownSkill', () => {
     expect(skillMd).toContain('angular-tips-version: "22"');
     expect(skillMd).not.toContain('generated');
     expect(strFromU8(files['assets/angular-tips.manifest.json'])).not.toContain('generatedAt');
+  });
+});
+
+describe('buildWellKnownSkill dates', () => {
+  const dated = (lastUpdatedAt: number | undefined): TipsDataset => ({
+    ...dataset('current', '22', ''),
+    docs: [
+      {...doc, lastUpdatedAt},
+      {...doc, docId: 'general/other', lastUpdatedAt: lastUpdatedAt && lastUpdatedAt + 86_400_000},
+    ],
+  });
+  it('gives the last update date of the page to its reference, and the latest one to the other files', () => {
+    const zip = buildWellKnownSkill(dated(Date.UTC(2026, 3, 17, 14, 53, 24))).zip;
+    // Reads the DOS date (with the time) of each entry, from the central directory
+    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+    const decoder = new TextDecoder();
+    const dates: Record<string, string> = {};
+    for (let i = 0; i < zip.length - 46; i++) {
+      if (view.getUint32(i, true) !== 0x02014b50) continue;
+      const time = view.getUint16(i + 12, true);
+      const date = view.getUint16(i + 14, true);
+      const name = decoder.decode(zip.subarray(i + 46, i + 46 + view.getUint16(i + 28, true)));
+      const day = String(date & 31).padStart(2, '0');
+      const month = String((date >> 5) & 15).padStart(2, '0');
+      dates[name] = `${1980 + (date >> 9)}-${month}-${day} ${time >> 11}:${(time >> 5) & 63}`;
+    }
+    expect(dates['references/general-typing.md']).toBe('2026-04-17 14:53');
+    expect(dates['references/general-other.md']).toBe('2026-04-18 14:53');
+    expect(dates['SKILL.md']).toBe('2026-04-18 14:53');
+    expect(dates['assets/angular-tips.manifest.json']).toBe('2026-04-18 14:53');
+  });
+
+  it('produces the same archive and digest whenever it is built, as long as the pages do not change', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+      const first = buildWellKnownSkill(dated(Date.UTC(2026, 3, 17, 14, 53, 24)));
+      vi.setSystemTime(new Date('2027-06-15T22:30:00Z'));
+      const second = buildWellKnownSkill(dated(Date.UTC(2026, 3, 17, 14, 53, 24)));
+      expect(second.index).toBe(first.index);
+      expect(Buffer.from(second.zip).equals(Buffer.from(first.zip))).toBe(true);
+      expect(buildWellKnownSkill(dated(Date.UTC(2026, 3, 18))).index).not.toBe(first.index);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('uses the current date for pages without last update date', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2026-01-01T10:00:00Z'));
+      const first = buildWellKnownSkill(dated(undefined));
+      vi.setSystemTime(new Date('2026-01-02T10:00:00Z'));
+      expect(buildWellKnownSkill(dated(undefined)).index).not.toBe(first.index);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

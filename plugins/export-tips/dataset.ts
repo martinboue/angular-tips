@@ -19,7 +19,7 @@ export interface VersionLike {
   versionName: string;
   label: string;
   path: string;
-  docs: Array<{id: string; title: string; source: string; permalink: string}>;
+  docs: Array<{id: string; title: string; source: string; permalink: string; lastUpdatedAt?: number | null}>;
   sidebars?: Record<string, SidebarItemLike[]>;
 }
 
@@ -96,6 +96,7 @@ export async function buildDataset(version: VersionLike, options: DatasetOptions
       intro: collected.intro,
       tips: collected.tips,
       sections: collected.sections,
+      ...(doc.lastUpdatedAt ? {lastUpdatedAt: doc.lastUpdatedAt} : {}),
     });
   }
 

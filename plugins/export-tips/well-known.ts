@@ -2,12 +2,28 @@ import {createHash} from 'node:crypto';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {strToU8, zipSync} from 'fflate';
-import {buildSkillFiles, DEFAULT_SKILL_OPTIONS} from '../../src/export-tips/serialize';
+import {buildSkillFiles, DEFAULT_SKILL_OPTIONS, referencePath} from '../../src/export-tips/serialize';
 import {DEFAULT_EXPORT_OPTIONS, docTips, type TipsDataset} from '../../src/export-tips/types';
 
 /** Agent Skills discovery: https://github.com/cloudflare/agent-skills-discovery-rfc */
 const DISCOVERY_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/schema.json';
 const WELL_KNOWN_DIR = '.well-known/agent-skills';
+
+/**
+ * Zip entries store a DOS date, which fflate computes from local time fields. Using the UTC fields as local ones
+ * gives the same bytes in any timezone, so the digest only depends on the last update dates of the pages.
+ */
+function zipDate(timestamp: number): Date {
+  const date = new Date(timestamp);
+  return new Date(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate(),
+    date.getUTCHours(),
+    date.getUTCMinutes(),
+    date.getUTCSeconds(),
+  );
+}
 
 export interface WellKnownSkill {
   /** `index.json`, listing the skill. */
@@ -22,8 +38,20 @@ export function buildWellKnownSkill(dataset: TipsDataset): WellKnownSkill {
   const allTips = new Set(dataset.docs.flatMap((doc) => docTips(doc).map((tip) => tip.id)));
   const files = buildSkillFiles(dataset, allTips, DEFAULT_EXPORT_OPTIONS, DEFAULT_SKILL_OPTIONS);
 
+  // Each reference has the last update date of its page, other files the most recent one. Entries are sorted,
+  // so the archive (and its digest) only changes when the content of the pages does.
+  // Pages without last update date (not committed yet) get the current date
+  const now = Date.now();
+  const updatedAt = new Map(dataset.docs.map((doc) => [referencePath(doc.docId), doc.lastUpdatedAt || now]));
+  const latest = updatedAt.size > 0 ? Math.max(...updatedAt.values()) : now;
+  const entries = Object.entries(files)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([path, content]): [string, [Uint8Array, {mtime: Date}]] => [
+      path,
+      [strToU8(content), {mtime: zipDate(updatedAt.get(path) ?? latest)}],
+    ]);
   // The archive is the skill folder itself: files are at its root, not in a wrapper folder
-  const zip = zipSync(Object.fromEntries(Object.entries(files).map(([path, content]) => [path, strToU8(content)])));
+  const zip = zipSync(Object.fromEntries(entries));
   const zipName = `${DEFAULT_SKILL_OPTIONS.name}-${dataset.version.label}.zip`;
 
   const index = {
