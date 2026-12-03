@@ -10,12 +10,12 @@ body:
     attributes:
       label: Is this a new tip?
       options:
-        - Yes
-        - No
+        - "Yes"
+        - "No"
     validations:
       required: true
   
-  - type: input
+  - type: dropdown
     id: category
     attributes:
       label: Which page(s) does the tip belong to?

@@ -31,3 +31,16 @@ To generate static content, run:
 ```bash
 npm run build
 ```
+
+## Folder structure
+
+Main files and folders in this project are:
+
+| Folder | Description |
+| --- | --- |
+| [`docs/`](./docs) | Website content for the current version. |
+| [`versioned_docs/`](./versioned_docs) | Website content for previous versions. |
+| [`src/`](./src) | Source code for custom components and pages. |
+| [`plugins/`](./plugins) | Source code for custom Docusaurus plugins. |
+| [`docusaurus.config.ts`](./docusaurus.config.ts) | Docusaurus configuration file for all versions. |
+| [`docusaurus.config.ts`](./docusaurus.config.ts) | Docusaurus configuration file. |

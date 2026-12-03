@@ -22,8 +22,8 @@ body:
     attributes:
       label: Is this a regression?
       options:
-        - Yes
-        - No
+        - "Yes"
+        - "No"
         - I don't know
     validations:
       required: true
