@@ -24,7 +24,10 @@ To create a new version of Angular Tips:
     - Add a new entry in `presets > docs > versions` for the previous version.
 4. Delete `draft: true` pages in the new `versioned_docs/version-vX` folder if any.
 5. Remove `sidebar_class_name: new` and `sidebar_class_name: updated` in `docs` folder.
-6. Update 'Supported Angular Versions' table in [README.md](./README.md).
+6. Update [README.md](./README.md):
+    - Update supported Angular versions badge.
+    - Update supported Angular versions table.
+    - Update "What's covered?" section if necessary.
 7. Update `announcementBar` in [docusaurus.config.ts](./docusaurus.config.ts) if necessary.
 8. Update [What's new](./docs/upgrading/whats-new.mdx) and [Upcoming](./docs/upgrading/upcoming.mdx) pages.
 9. Test the new version locally and make sure it builds correctly.
