@@ -1,0 +1,58 @@
+name: Bug report
+description: Something is broken on the website, in the AI export, build process or other.
+body:
+  - type: markdown
+    attributes:
+      value: Please check [existing issues](https://github.com/martinboue/angular-tips/issues) first.
+  
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the bug?
+      options:
+        - Website
+        - AI export
+        - Build, tests or CI workflow
+        - Other
+    validations:
+      required: true
+  
+  - type: dropdown
+    id: is-regression
+    attributes:
+      label: Is this a regression?
+      options:
+        - Yes
+        - No
+        - I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behavior
+      description: Please describe what is broken, add screenshots or error messages if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: Please describe what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Please provide a minimal reproduction of the bug, add the page URL, Angular Tips version or browser version if relevant.
+    validations:
+      required: true
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Other information

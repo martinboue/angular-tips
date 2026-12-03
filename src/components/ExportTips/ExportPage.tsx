@@ -206,7 +206,7 @@ export default function ExportPage({dataset}: {dataset: TipsDataset}): React.Rea
         <Heading as="h1">
           Export Angular Tips for AI agents
         </Heading>
-        <p>Install all Angular Tips as a skill v{version.label} with a single command:</p>
+        <p>Install all Angular Tips (v{version.label}) as a skill with a single command:</p>
         <CodeBlock language="bash">{installCommand}</CodeBlock>
         <p>
           ...or create your own skill by selecting the tips you want to include from Angular Tips. You can also import an old version skill to update it. <Link to={GUIDE_PATH}>See more</Link>.

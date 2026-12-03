@@ -1,0 +1,75 @@
+name: Tip suggestion or correction
+description: Suggest a new tip, modify an existing tip, or report a tip that is wrong or that you disagree with.
+body:
+  - type: markdown
+    attributes:
+      value: Please check [existing issues](https://github.com/martinboue/angular-tips/issues) and the [contributing rules](https://ngtips.com/contributing) first.
+  
+  - type: dropdown
+    id: is-new
+    attributes:
+      label: Is this a new tip?
+      options:
+        - Yes
+        - No
+    validations:
+      required: true
+  
+  - type: input
+    id: category
+    attributes:
+      label: Which page(s) does the tip belong to?
+      options:
+        - Code style
+        - Folder structure
+        - Typing
+        - Configuration
+        - Component
+        - Styling
+        - Change detection
+        - Form
+        - UI library
+        - Library recommendation
+        - Reactivity
+        - Routing
+        - HTTP
+        - Testing
+        - Dependency injection
+        - State management
+        - Performance
+        - Internationalization (i18n)
+        - Upgrading
+        - Other
+      multiple: true
+    validations:
+      required: true
+  
+  - type: textarea
+    id: tip
+    attributes:
+      label: Tip
+      description: The tip to add, or the tip to change.
+      placeholder: "Do ..."
+    validations:
+      required: true
+  
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Good and/or bad examples
+    validations:
+      required: true
+  
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: Arguments, references to the official documentation, and bad / good examples if possible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Other information

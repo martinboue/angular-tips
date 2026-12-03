@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an idea or an improvement for the website, AI export or other features.
+body:
+  - type: markdown
+    attributes:
+      value: Please check [existing issues](https://github.com/martinboue/angular-tips/issues) first.
+  
+  - type: textarea
+    id: problem
+    attributes:
+      label: Your current problem or need
+      description: What are you trying to do, and what is missing or difficult today?
+    validations:
+      required: true
+  
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution(s)
+      description: How would you like it to work? Add alternatives or examples if you have any.
+    validations:
+      required: true
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Other information
