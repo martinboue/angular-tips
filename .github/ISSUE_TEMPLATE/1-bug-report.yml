@@ -1,4 +1,6 @@
 name: Bug report
+title: "bug(<category>): <description>"
+labels: ["bug"]
 description: Something is broken on the website, in the AI export, build process or other.
 body:
   - type: markdown

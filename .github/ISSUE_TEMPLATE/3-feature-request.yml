@@ -1,4 +1,6 @@
 name: Feature request
+title: "feat(<category>): <description>"
+labels: ["feature"]
 description: Suggest an idea or an improvement for the website, AI export or other features.
 body:
   - type: markdown

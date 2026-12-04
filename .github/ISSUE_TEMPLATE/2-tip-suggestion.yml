@@ -1,4 +1,6 @@
 name: Tip suggestion or correction
+title: "tip(<category>): <description>"
+labels: ["tip"]
 description: Suggest a new tip, modify an existing tip, or report a tip that is wrong or that you disagree with.
 body:
   - type: markdown
